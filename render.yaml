@@ -1,0 +1,20 @@
+# Render Blueprint mẫu cho HuscStudy.
+# Lưu ý: ổ đĩa gắn ngoài (disk) yêu cầu gói trả phí của Render (plan: starter).
+# Nếu dùng gói free, hãy bỏ khối `disk` — dữ liệu sẽ chỉ nằm ở ổ tạm và mất khi deploy/khởi động lại.
+services:
+  - type: web
+    name: huscstudy
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: HUSC_DATA_DIR
+        value: /app/data
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+    disk:
+      name: husc-data
+      mountPath: /app/data
+      sizeGB: 1

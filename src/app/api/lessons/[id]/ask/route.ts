@@ -1,0 +1,38 @@
+import { asString, jsonError, jsonOk, readJsonBody } from "@/lib/api";
+import { answerFromPages, pagesFromChunks } from "@/lib/qa";
+import { findOwnedLesson, requireProfile } from "@/lib/route-helpers";
+
+export const dynamic = "force-dynamic";
+
+type Ctx = { params: Promise<{ id: string }> };
+
+/** Hỏi thầy: trả lời bám sát nội dung tài liệu, kèm số trang trích dẫn. */
+export async function POST(req: Request, { params }: Ctx) {
+  const guard = await requireProfile();
+  if (!guard.ok) return guard.response;
+  const { id } = await params;
+  const { user, db } = guard;
+  const owned = findOwnedLesson(db, user.id, id);
+  if (!owned) return jsonError(404, "NOT_FOUND", "Không tìm thấy bài học này.");
+
+  const body = await readJsonBody<Record<string, unknown>>(req);
+  const question = asString(body?.question, 400);
+  if (question.length < 3) {
+    return jsonError(422, "VALIDATION", "Em hãy nhập câu hỏi dài hơn một chút (ít nhất 3 ký tự) nhé.");
+  }
+
+  const chunks = db.chunks
+    .filter((c) => c.documentId === owned.doc.id)
+    .sort((a, b) => a.page - b.page);
+  if (chunks.length === 0) {
+    return jsonOk({
+      answer: "Tài liệu này chưa có nội dung văn bản để thầy tra cứu. Em hãy xem lại bài giảng hoặc tải tài liệu khác nhé.",
+      pages: [],
+      grounded: false,
+      source: "local",
+    });
+  }
+  const pages = pagesFromChunks(chunks);
+  const response = answerFromPages(question, pages, owned.doc.language);
+  return jsonOk(response);
+}
