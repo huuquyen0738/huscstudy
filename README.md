@@ -52,7 +52,7 @@ npm run start
 Kiểm tra chất lượng mã:
 
 ```bash
-npx tsc --noEmit
+npm run typecheck
 npm run lint
 ```
 
