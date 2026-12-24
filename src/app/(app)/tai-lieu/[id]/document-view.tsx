@@ -8,6 +8,8 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  BookOpenCheck,
+  BrainCircuit,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -16,6 +18,7 @@ import {
   FileText,
   Info,
   Layers,
+  Lightbulb,
   ListChecks,
   Loader2,
   Play,
@@ -32,7 +35,12 @@ import { Modal } from "@/components/modal";
 import { useToast } from "@/components/toast";
 import { emptyDocumentBrief } from "@/lib/brief";
 import { apiGet, apiSend, errorMessage, requestDueRefresh } from "@/lib/client";
-import type { DocumentBriefDTO, DocumentDetailDTO, LessonSummaryDTO } from "@/lib/types";
+import type {
+  DocumentAnalysisDTO,
+  DocumentBriefDTO,
+  DocumentDetailDTO,
+  LessonSummaryDTO,
+} from "@/lib/types";
 import { cn, formatDateVN, formatMinutes, pct } from "@/lib/utils";
 
 const STEPS = [
@@ -113,6 +121,7 @@ export function DocumentView({ initialDetail }: { initialDetail: DocumentDetailD
         lessons: [],
         stats: { ...prev.stats, lessonCount: 0, totalMinutes: 0, progressPercent: 0, chunkCount: 0 },
         brief: emptyDocumentBrief(),
+        analysis: null,
       }));
       toast("Thầy đang thử soạn lại tài liệu này.", "info");
     } catch (err) {
@@ -259,6 +268,17 @@ export function DocumentView({ initialDetail }: { initialDetail: DocumentDetailD
           docTitle={doc.title}
           open={briefOpen}
           onToggle={() => setBriefOpen((v) => !v)}
+        />
+      ) : null}
+
+      {/* AI phân tích nội dung — tổng quan, chủ đề, thuật ngữ và gợi ý học tập */}
+      {doc.status === "ready" ? (
+        <AnalysisCard
+          key={doc.id}
+          docId={doc.id}
+          docTitle={doc.title}
+          pageCount={doc.pageCount}
+          initialAnalysis={detail.analysis}
         />
       ) : null}
 
@@ -618,6 +638,275 @@ function BriefCard({
         <span>
           Các ý chính được trích từ chính câu chữ trong tệp của em rồi nén gọn, không thêm nội dung
           ngoài tài liệu. Muốn hiểu sâu từng ý, em mở lộ trình bài giảng bên dưới nhé.
+        </span>
+      </p>
+    </section>
+  );
+}
+
+/** Thẻ "AI phân tích nội dung": tổng quan, ý trọng tâm, chủ đề, thuật ngữ và gợi ý học tập. */
+function AnalysisCard({
+  docId,
+  docTitle,
+  pageCount,
+  initialAnalysis,
+}: {
+  docId: string;
+  docTitle: string;
+  pageCount: number;
+  initialAnalysis: DocumentAnalysisDTO | null;
+}) {
+  const { toast } = useToast();
+  const [analysis, setAnalysis] = useState<DocumentAnalysisDTO | null>(initialAnalysis);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function analyze(force: boolean) {
+    if (loading) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await apiSend<{ analysis: DocumentAnalysisDTO }>(
+        `/api/documents/${docId}/analyze`,
+        "POST",
+        { force },
+      );
+      setAnalysis(data.analysis);
+      if (data.analysis.generatedBy === "ai") {
+        toast("AI đã phân tích xong nội dung tài liệu.", "success");
+      } else {
+        toast(
+          "AI đang tạm bận nên thầy đã trích xuất phân tích từ nội dung tài liệu. Em có thể thử lại sau ít phút.",
+          "info",
+        );
+      }
+    } catch (err) {
+      const msg = errorMessage(err);
+      setError(msg);
+      toast(msg, "error");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <section
+      aria-label="AI phân tích nội dung tài liệu"
+      className="anim-fade-up overflow-hidden rounded-[28px] border border-line bg-surface p-5 shadow-[0_22px_54px_-42px_rgb(var(--shadow)/0.45)] sm:p-6"
+    >
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex items-start gap-3.5">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-brand text-primary-ink shadow-[0_16px_28px_-16px_rgb(var(--shadow)/0.8)]">
+            <BrainCircuit className="size-5.5" aria-hidden />
+          </span>
+          <div className="min-w-0">
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-brand">
+              <Sparkles className="size-3.5" aria-hidden />
+              AI phân tích nội dung
+            </p>
+            <h2 className="mt-1 font-serif text-[1.35rem] font-semibold leading-snug tracking-[-0.01em] text-ink sm:text-[1.55rem]">
+              Hiểu tài liệu trước khi bắt đầu học
+            </h2>
+            <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-ink-2">
+              AI đọc nội dung tài liệu “{docTitle}”, rút ra bức tranh tổng thể: ý trọng tâm, bố cục
+              chủ đề, thuật ngữ cần nhớ và gợi ý cách học. Kết quả được lưu lại để em xem nhiều lần.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-col sm:items-end">
+          {analysis ? (
+            analysis.generatedBy === "ai" ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2.5 py-1 text-[11px] font-bold text-brand">
+                <Sparkles className="size-3.5" aria-hidden />
+                AI phân tích
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2.5 py-1 text-[11px] font-semibold text-muted">
+                <BookOpenCheck className="size-3.5" aria-hidden />
+                Trích xuất cục bộ
+              </span>
+            )
+          ) : null}
+          <button
+            type="button"
+            onClick={() => void analyze(Boolean(analysis))}
+            disabled={loading}
+            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 text-xs font-semibold text-primary-ink shadow-[0_12px_24px_-16px_rgba(9, 86, 158,0.9)] transition hover:bg-primary-hover active:scale-[0.98] disabled:cursor-wait disabled:opacity-65"
+          >
+            {loading ? (
+              <Loader2 className="size-4 animate-spin" aria-hidden />
+            ) : analysis ? (
+              <RefreshCw className="size-3.5" aria-hidden />
+            ) : (
+              <BrainCircuit className="size-4" aria-hidden />
+            )}
+            {loading
+              ? "AI đang phân tích…"
+              : analysis
+                ? analysis.generatedBy === "ai"
+                  ? "Phân tích lại"
+                  : "Thử lại với AI"
+                : "AI phân tích tài liệu"}
+          </button>
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="mt-5 rounded-2xl border border-line bg-surface-2/70 p-4" role="status" aria-live="polite">
+          <p className="flex items-center gap-2 text-[13px] font-semibold text-ink-2">
+            <Loader2 className="size-4 animate-spin text-brand" aria-hidden />
+            AI đang đọc và phân tích tài liệu…
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-muted">
+            Thường mất 10–30 giây. Em cứ đợi thầy một chút nhé.
+          </p>
+          <div className="mt-3 space-y-2 animate-pulse" aria-hidden>
+            <div className="h-3 w-full rounded-full bg-surface-3" />
+            <div className="h-3 w-11/12 rounded-full bg-surface-3" />
+            <div className="h-3 w-2/3 rounded-full bg-surface-3" />
+          </div>
+        </div>
+      ) : null}
+
+      {error && !loading ? (
+        <p className="mt-4 flex items-start gap-2 rounded-2xl border border-danger/25 bg-danger-soft/60 px-3.5 py-3 text-[13px] leading-relaxed text-danger">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <span>{error}</span>
+        </p>
+      ) : null}
+
+      {!analysis && !loading ? (
+        <div className="mt-5 flex flex-col gap-2 rounded-2xl border border-dashed border-line-strong bg-surface-2/50 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex items-start gap-2 text-[13px] leading-relaxed text-ink-2">
+            <Lightbulb className="mt-0.5 size-4 shrink-0 text-accent-hover" aria-hidden />
+            <span>
+              {pageCount > 0 ? `Tài liệu có ${pageCount} trang. ` : ""}
+              Bấm “AI phân tích tài liệu” để thầy tóm tắt bố cục, chỉ ra ý trọng tâm và thuật ngữ
+              cần nhớ. Khi AI tạm bận, thầy sẽ dùng bản trích xuất cục bộ thay thế.
+            </span>
+          </p>
+        </div>
+      ) : null}
+
+      {analysis && !loading ? (
+        <div className="mt-5">
+          {analysis.generatedBy === "local" ? (
+            <p className="mb-4 flex items-start gap-2 rounded-2xl border border-accent/30 bg-accent-soft/60 px-3.5 py-3 text-[12.5px] leading-relaxed text-ink-2">
+              <Info className="mt-0.5 size-4 shrink-0 text-accent-hover" aria-hidden />
+              <span>
+                AI đang tạm bận nên đây là bản trích xuất cục bộ từ nội dung tài liệu. Em có thể bấm
+                “Thử lại với AI” sau ít phút để nhận phân tích đầy đủ hơn.
+              </span>
+            </p>
+          ) : null}
+
+          <p className="text-[14.5px] leading-relaxed text-ink-2">{analysis.overview}</p>
+
+          {analysis.mainPoints.length > 0 ? (
+            <div className="mt-5">
+              <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand">
+                Ý trọng tâm
+              </h3>
+              <ul className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                {analysis.mainPoints.map((p, i) => (
+                  <li
+                    key={`${i}-${p.text.slice(0, 24)}`}
+                    className="flex items-start gap-2.5 rounded-2xl border border-line bg-surface-2/55 px-3.5 py-2.5"
+                  >
+                    <span className="mt-0.5 flex size-5.5 shrink-0 items-center justify-center rounded-full bg-accent-soft font-serif text-[11px] font-bold text-accent-ink dark:text-accent-hover">
+                      {i + 1}
+                    </span>
+                    <span className="min-w-0 flex-1 text-[13px] leading-relaxed text-ink-2">
+                      {p.text}
+                    </span>
+                    {p.page ? (
+                      <span className="shrink-0 rounded-full border border-brand/25 bg-surface px-2 py-0.5 text-[10.5px] font-bold text-brand">
+                        tr. {p.page}
+                      </span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          <div className="mt-5 grid gap-5 lg:grid-cols-2">
+            {analysis.sections.length > 0 ? (
+              <div>
+                <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand">
+                  Cấu trúc &amp; chủ đề chính
+                </h3>
+                <div className="mt-2.5 space-y-2">
+                  {analysis.sections.map((s, i) => (
+                    <div
+                      key={`${i}-${s.title.slice(0, 24)}`}
+                      className="rounded-2xl border border-line bg-surface px-3.5 py-3"
+                    >
+                      <p className="font-serif text-[15px] font-semibold leading-snug text-ink">
+                        {s.title}
+                      </p>
+                      <p className="mt-1 text-[13px] leading-relaxed text-ink-2">{s.detail}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
+            <div className="space-y-5">
+              {analysis.terms.length > 0 ? (
+                <div>
+                  <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand">
+                    Thuật ngữ cần nhớ
+                  </h3>
+                  <ul className="mt-2.5 space-y-2">
+                    {analysis.terms.map((t, i) => (
+                      <li
+                        key={`${i}-${t.term.slice(0, 24)}`}
+                        className="rounded-2xl border border-line bg-surface-2/55 px-3.5 py-3"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="font-semibold leading-snug text-ink">{t.term}</p>
+                          {t.page ? (
+                            <span className="shrink-0 rounded-full border border-brand/25 bg-surface px-2 py-0.5 text-[10.5px] font-bold text-brand">
+                              tr. {t.page}
+                            </span>
+                          ) : null}
+                        </div>
+                        <p className="mt-1 text-[13px] leading-relaxed text-ink-2">{t.explanation}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+
+              {analysis.tips.length > 0 ? (
+                <div className="rounded-2xl border border-brand/20 bg-brand-soft/70 px-4 py-3.5">
+                  <h3 className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-brand">
+                    <Lightbulb className="size-3.5" aria-hidden />
+                    Gợi ý cách học
+                  </h3>
+                  <ul className="mt-2 space-y-1.5">
+                    {analysis.tips.map((tip, i) => (
+                      <li key={i} className="flex items-start gap-2 text-[13px] leading-relaxed text-ink-2">
+                        <Check className="mt-0.5 size-3.5 shrink-0 text-brand" strokeWidth={3} aria-hidden />
+                        <span>{tip}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      <p className="mt-4 flex items-start gap-1.5 text-[11px] leading-relaxed text-muted">
+        <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+        <span>
+          Khi dùng AI, chỉ bản tóm tắt chọn lọc theo trang được gửi tới nhà cung cấp AI đã cấu
+          hình — không gửi tệp gốc. AI bận hoặc lỗi sẽ tự chuyển sang trích xuất cục bộ trên máy
+          chủ.
         </span>
       </p>
     </section>

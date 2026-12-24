@@ -156,6 +156,7 @@ export function buildDocumentDetail(
       chunkCount,
     },
     brief,
+    analysis: doc.status === "ready" ? (doc.analysis ?? null) : null,
   };
 }
 

@@ -1,12 +1,26 @@
 import { asString, jsonError, jsonOk, readJsonBody } from "@/lib/api";
 import { answerFromPages, pagesFromChunks } from "@/lib/qa";
+import { answerQuestionWithAi, type AskHistoryTurn } from "@/lib/qa-ai";
 import { findOwnedLesson, requireProfile } from "@/lib/route-helpers";
 
 export const dynamic = "force-dynamic";
 
 type Ctx = { params: Promise<{ id: string }> };
 
-/** Hỏi thầy: trả lời bám sát nội dung tài liệu, kèm số trang trích dẫn. */
+function parseHistory(value: unknown): AskHistoryTurn[] {
+  if (!Array.isArray(value)) return [];
+  const out: AskHistoryTurn[] = [];
+  for (const item of value.slice(-6)) {
+    if (!item || typeof item !== "object") continue;
+    const obj = item as Record<string, unknown>;
+    const role = obj.role === "user" ? "user" : obj.role === "assistant" ? "assistant" : null;
+    const text = asString(obj.text, 600).replace(/\s+/g, " ").trim();
+    if (role && text) out.push({ role, text });
+  }
+  return out;
+}
+
+/** Hỏi thầy: ưu tiên AI trả lời bám sát tài liệu (kèm trang trích dẫn), dự phòng bộ trả lời cục bộ. */
 export async function POST(req: Request, { params }: Ctx) {
   const guard = await requireProfile();
   if (!guard.ok) return guard.response;
@@ -32,7 +46,19 @@ export async function POST(req: Request, { params }: Ctx) {
       source: "local",
     });
   }
+
   const pages = pagesFromChunks(chunks);
+  const history = parseHistory(body?.history);
+
+  const aiAnswer = await answerQuestionWithAi(question, pages, {
+    lang: owned.doc.language,
+    lessonTitle: owned.lesson.title,
+    docTitle: owned.doc.title,
+    keyPoints: owned.lesson.keyPoints,
+    history,
+  });
+  if (aiAnswer) return jsonOk(aiAnswer);
+
   const response = answerFromPages(question, pages, owned.doc.language);
   return jsonOk(response);
 }

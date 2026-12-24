@@ -56,6 +56,7 @@ export function answerFromPages(
           pages: [],
           grounded: false,
           source: "local",
+          refused: true,
         }
       : {
           answer:
@@ -63,6 +64,7 @@ export function answerFromPages(
           pages: [],
           grounded: false,
           source: "local",
+          refused: true,
         };
 
   if (qTokens.length === 0) {
@@ -192,6 +194,132 @@ export function pagesFromChunks(chunks: { page: number; text: string }[]): { pag
   return [...map.entries()]
     .sort((a, b) => a[0] - b[0])
     .map(([page, texts]) => ({ page, text: texts.join("\n") }));
+}
+
+export interface AiQaContext {
+  /** Các đoạn văn liên quan nhất, mỗi đoạn mở đầu bằng `[Trang N]`. */
+  context: string;
+  /** Những trang thực sự có mặt trong ngữ cảnh. */
+  pages: number[];
+  /** Có câu trùng khớp từ khoá đủ mạnh với câu hỏi hay không. */
+  hasRelevant: boolean;
+}
+
+/**
+ * Gom ngữ cảnh nhỏ, bám sát câu hỏi để gửi cho AI: chấm điểm từng câu trong tài liệu
+ * giống bộ trả lời cục bộ, lấy các câu điểm cao kèm câu liền trước/liền sau để không mất ý.
+ * Câu hỏi tổng quát (không khớp từ khoá nào) sẽ nhận phần mở đầu tài liệu làm ngữ cảnh.
+ */
+export function retrieveForAi(
+  question: string,
+  pages: { page: number; text: string }[],
+  lang: Language = "vi",
+  maxChars = 6500,
+): AiQaContext {
+  const cleanQuestion = cleanInlineText(question).slice(0, 400);
+  const qRaw = tokenize(cleanQuestion).filter((w) => w.length >= 2 && !isStopword(w, lang));
+  const qTokens = [...new Set(qRaw.map((w) => foldVietnamese(w)))];
+  const qPairs: [string, string][] = [];
+  for (let i = 0; i < qRaw.length - 1; i++) {
+    const a = foldVietnamese(qRaw[i]);
+    const b = foldVietnamese(qRaw[i + 1]);
+    if (a !== b) qPairs.push([a, b]);
+  }
+
+  interface Unit {
+    page: number;
+    idx: number;
+    text: string;
+    score: number;
+  }
+
+  const pageBlocks: { page: number; sentences: string[] }[] = [];
+  const units: Unit[] = [];
+  const seen = new Set<string>();
+
+  for (const p of pages) {
+    const pageNo = Math.max(1, p.page);
+    const sentences = splitSentences(p.text)
+      .map((s) => cleanInlineText(s))
+      .filter((s) => s.length >= 22 && s.length <= 700)
+      .slice(0, 500);
+    pageBlocks.push({ page: pageNo, sentences });
+    sentences.forEach((text, idx) => {
+      const folded = ` ${foldVietnamese(text).replace(/[^a-z0-9]+/g, " ").trim()} `;
+      const key = folded.replace(/\s+/g, "");
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      let score = 0;
+      for (const tok of qTokens) {
+        if (folded.includes(` ${tok} `)) score += tokenWeight(tok);
+      }
+      for (const [a, b] of qPairs) {
+        if (folded.includes(` ${a} ${b} `)) score += 1.8;
+      }
+      if (score > 0 && /\b(là|gọi là|được hiểu là|gồm|bao gồm|chia thành)\b/.test(text.toLowerCase())) {
+        score += 0.4;
+      }
+      units.push({ page: pageNo, idx, text, score });
+    });
+  }
+
+  units.sort((a, b) => b.score - a.score || a.text.length - b.text.length);
+  const topScore = units[0]?.score ?? 0;
+  const blocksByPage = new Map(pageBlocks.map((b) => [b.page, b.sentences]));
+  const chosenKeys = new Set<string>();
+  const chosen: { page: number; idx: number; text: string }[] = [];
+
+  const addSentence = (page: number, idx: number) => {
+    const text = blocksByPage.get(page)?.[idx];
+    if (!text) return;
+    const key = `${page}:${idx}`;
+    if (chosenKeys.has(key)) return;
+    chosenKeys.add(key);
+    chosen.push({ page, idx, text });
+  };
+
+  if (qTokens.length > 0 && topScore > 0) {
+    const minScore = Math.max(0.8, topScore * 0.25);
+    let picked = 0;
+    for (const u of units) {
+      if (picked >= 5 || u.score < minScore) break;
+      addSentence(u.page, u.idx - 1);
+      addSentence(u.page, u.idx);
+      addSentence(u.page, u.idx + 1);
+      picked += 1;
+    }
+  }
+
+  if (chosen.length === 0) {
+    // Câu hỏi tổng quát hoặc không khớp từ khoá: lấy phần mở đầu để AI vẫn có ngữ cảnh.
+    for (const block of pageBlocks.slice(0, 2)) {
+      for (let i = 0; i < Math.min(3, block.sentences.length); i++) addSentence(block.page, i);
+    }
+  }
+
+  chosen.sort((a, b) => a.page - b.page || a.idx - b.idx);
+  const lines: string[] = [];
+  const contextPages = new Set<number>();
+  let used = 0;
+  for (const c of chosen) {
+    const line = `[Trang ${c.page}] ${c.text}`;
+    if (used + line.length + 1 > maxChars) {
+      if (used === 0) {
+        lines.push(line.slice(0, maxChars));
+        contextPages.add(c.page);
+      }
+      break;
+    }
+    lines.push(line);
+    contextPages.add(c.page);
+    used += line.length + 1;
+  }
+
+  return {
+    context: lines.join("\n"),
+    pages: [...contextPages].sort((a, b) => a - b),
+    hasRelevant: topScore >= 1.1,
+  };
 }
 
 export { escapeRegex };

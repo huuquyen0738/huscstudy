@@ -19,6 +19,8 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 
 /** Xoá dữ liệu phái sinh của một tài liệu (chunks, bài học, câu hỏi, tiến độ, ôn tập, ghi chú, phản hồi…). */
 export function removeDerivedForDocument(db: Database, docId: string): void {
+  const targetDoc = db.documents.find((d) => d.id === docId);
+  if (targetDoc) delete targetDoc.analysis;
   const lessonIds = new Set(db.lessons.filter((l) => l.documentId === docId).map((l) => l.id));
   db.chunks = db.chunks.filter((c) => c.documentId !== docId);
   db.lessons = db.lessons.filter((l) => l.documentId !== docId);

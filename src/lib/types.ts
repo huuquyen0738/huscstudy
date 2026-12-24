@@ -46,6 +46,8 @@ export interface DocumentRecord {
   createdAt: string;
   updatedAt: string;
   processingStartedAt?: string;
+  /** Phân tích nội dung bằng AI (hoặc trích xuất dự phòng), lưu lại để xem nhanh. */
+  analysis?: DocumentAnalysisDTO | null;
 }
 
 export interface Chunk {
@@ -291,6 +293,39 @@ export interface DocumentDetailDTO {
   };
   /** Ý chính nhanh rút từ nội dung gốc của tệp (chỉ có khi tài liệu đã soạn xong). */
   brief: DocumentBriefDTO;
+  /** Phân tích nội dung (AI hoặc trích xuất cục bộ) của tài liệu, nếu đã tạo. */
+  analysis: DocumentAnalysisDTO | null;
+}
+
+/** Một ý trong phần phân tích nội dung tài liệu. */
+export interface AnalysisPoint {
+  text: string;
+  page?: number | null;
+}
+
+/** Một mục/chủ đề chính AI nhìn thấy trong bố cục tài liệu. */
+export interface AnalysisSection {
+  title: string;
+  detail: string;
+}
+
+/** Một thuật ngữ quan trọng kèm lời giải thích ngắn và trang nguồn. */
+export interface AnalysisTerm {
+  term: string;
+  explanation: string;
+  page?: number | null;
+}
+
+/** Kết quả "AI phân tích nội dung" của một tài liệu (lưu trong DB, xem lại không cần gọi lại AI). */
+export interface DocumentAnalysisDTO {
+  overview: string;
+  mainPoints: AnalysisPoint[];
+  sections: AnalysisSection[];
+  terms: AnalysisTerm[];
+  tips: string[];
+  generatedBy: "ai" | "local";
+  model?: string;
+  createdAt: string;
 }
 
 export interface LessonDetailDTO {
@@ -395,6 +430,8 @@ export interface AskResponse {
   pages: number[];
   grounded: boolean;
   source?: "local" | "ai";
+  /** Thầy trả lời rằng không tìm thấy thông tin trong tài liệu (khác với câu trả lời có căn cứ). */
+  refused?: boolean;
 }
 
 /** Một ý chính được rút gọn từ tài liệu gốc, luôn kèm số trang nguồn. */

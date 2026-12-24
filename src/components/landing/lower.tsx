@@ -185,7 +185,7 @@ const FAQS = [
   },
   {
     q: "Tài liệu của em được xử lý và lưu ở đâu?",
-    a: "Tệp em tải lên được lưu trong thư mục data/uploads trên máy chủ HuscStudy, nội dung bài giảng, tiến độ và ghi chú nằm trong data/db.json. Toàn bộ việc đọc PDF, DOCX, PPTX, TXT và soạn bài giảng diễn ra cục bộ, không gửi nội dung tài liệu đến dịch vụ AI bên ngoài. Chỉ khi phát giọng đọc, câu giảng mới được gửi tới dịch vụ chuyển văn bản thành tiếng nói (và được lưu đệm lại).",
+    a: "Tệp em tải lên được lưu trong thư mục data/uploads trên máy chủ HuscStudy, nội dung bài giảng, tiến độ và ghi chú nằm trong data/db.json. Việc đọc PDF, DOCX, PPTX, TXT và soạn bài giảng diễn ra cục bộ trên máy chủ. Riêng hai tính năng AI (Hỏi thầy và Phân tích nội dung) chỉ gửi những đoạn trích liên quan tới nhà cung cấp AI đã cấu hình; nếu AI tạm bận, thầy tự trả lời/phân tích cục bộ ngay trên tài liệu. Khi phát giọng đọc, câu giảng mới được gửi tới dịch vụ chuyển văn bản thành tiếng nói (và được lưu đệm lại).",
   },
   {
     q: "Thầy Husc nói và viết bảng đồng bộ như thế nào?",
@@ -193,11 +193,11 @@ const FAQS = [
   },
   {
     q: "Bài giảng có bịa thêm nội dung ngoài tài liệu không?",
-    a: "Phần giải thích và câu hỏi kiểm tra đều lấy từ chính câu chữ trong tài liệu, kèm trích dẫn trang. Khi thầy thêm ví dụ cho dễ hiểu, bảng phấn luôn ghi rõ “Ví dụ minh hoạ” và phần giải thích nói rõ đây là ví dụ thầy tự thêm. Chức năng Hỏi thầy cũng chỉ trả lời dựa trên nội dung tài liệu và nói rõ nếu không tìm thấy thông tin.",
+    a: "Phần giải thích và câu hỏi kiểm tra đều lấy từ chính câu chữ trong tài liệu, kèm trích dẫn trang. Khi thầy thêm ví dụ cho dễ hiểu, bảng phấn luôn ghi rõ “Ví dụ minh hoạ” và phần giải thích nói rõ đây là ví dụ thầy tự thêm. Chức năng Hỏi thầy (có AI hỗ trợ) và Phân tích nội dung cũng chỉ dựa trên nội dung tài liệu, kèm số trang và nói rõ nếu không tìm thấy thông tin.",
   },
   {
     q: "Những loại tệp nào được hỗ trợ?",
-    a: "HuscStudy nhận PDF có lớp văn bản, DOCX, PPTX và TXT, dung lượng tối đa 20 MB và tối đa 150 trang với PDF. Tệp PDF chỉ có ảnh scan, tệp có mật khẩu hoặc tệp không có chữ sẽ được báo lỗi rõ ràng kèm gợi ý xử lý. Mỗi ngày em được soạn tối đa 5 tài liệu mới.",
+    a: "HuscStudy nhận PDF có lớp văn bản, DOCX, PPTX và TXT, dung lượng tối đa 20 MB và tối đa 150 trang với PDF. Tệp PDF chỉ có ảnh scan, tệp có mật khẩu hoặc tệp không có chữ sẽ được báo lỗi rõ ràng kèm gợi ý xử lý. Mọi tính năng đều miễn phí, không giới hạn số lượt tải tài liệu.",
   },
 ];
 

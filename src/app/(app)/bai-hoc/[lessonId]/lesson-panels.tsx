@@ -32,6 +32,8 @@ interface ChatMessage {
   text: string;
   pages?: number[];
   grounded?: boolean;
+  source?: "local" | "ai";
+  refused?: boolean;
 }
 
 const PHASE_TONE: Record<Sentence["phase"], string> = {
@@ -329,12 +331,17 @@ function AskPanel({
     const q = question.replace(/\s+/g, " ").trim();
     if (q.length < 3 || asking) return;
     const userMsg: ChatMessage = { id: nextMessageId("u"), role: "user", text: q };
+    const history = messages
+      .filter((m) => m.role === "user" || m.role === "assistant")
+      .slice(-6)
+      .map((m) => ({ role: m.role, text: m.text }));
     setMessages((prev) => [...prev, userMsg]);
     setInput("");
     setAsking(true);
     try {
       const res = await apiSend<AskResponse>(`/api/lessons/${lessonId}/ask`, "POST", {
         question: q,
+        history,
       });
       setMessages((prev) => [
         ...prev,
@@ -344,6 +351,8 @@ function AskPanel({
           text: res.answer,
           pages: res.pages,
           grounded: res.grounded,
+          source: res.source,
+          refused: res.refused,
         },
       ]);
     } catch (err) {
@@ -357,6 +366,7 @@ function AskPanel({
           text: `Thầy chưa trả lời được câu này: ${msg} Em thử gửi lại giúp thầy nhé.`,
           grounded: false,
           pages: [],
+          source: "local",
         },
       ]);
     } finally {
@@ -431,11 +441,26 @@ function AskPanel({
                         : "border-line bg-surface-2",
                     )}
                   >
-                    {m.grounded === false ? (
-                      <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-accent-ink">
-                        <TriangleAlert className="size-3.5" aria-hidden />
-                        Chưa chắc bám sát tài liệu
-                      </p>
+                    {m.source === "ai" || m.grounded === false ? (
+                      <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+                        {m.source === "ai" ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-brand">
+                            <Sparkles className="size-3" aria-hidden />
+                            AI trả lời
+                          </span>
+                        ) : null}
+                        {m.grounded === false ? (
+                          <span
+                            className={cn(
+                              "inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide",
+                              m.refused ? "text-muted" : "text-accent-ink dark:text-accent-hover",
+                            )}
+                          >
+                            <TriangleAlert className="size-3.5" aria-hidden />
+                            {m.refused ? "Không có trong tài liệu" : "Chưa chắc bám sát tài liệu"}
+                          </span>
+                        ) : null}
+                      </div>
                     ) : null}
                     <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-ink-2">
                       {m.text}
@@ -519,7 +544,8 @@ function AskPanel({
           </button>
         </div>
         <p className="mt-2 px-1 text-[11px] leading-relaxed text-muted">
-          Câu trả lời chỉ dựa trên nội dung tài liệu em đã tải lên, kèm số trang trích dẫn.
+          Câu trả lời chỉ dựa trên nội dung tài liệu em đã tải lên, kèm số trang trích dẫn. Khi AI
+          xử lý, chỉ đoạn trích liên quan được gửi tới nhà cung cấp AI.
         </p>
       </form>
     </div>
