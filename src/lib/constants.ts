@@ -28,11 +28,6 @@ export const LEARNER_TYPE_LABELS = {
 
 export const DEFAULT_DAILY_GOAL = 2;
 
-export function getDailyDocLimit(): number {
-  const n = Number(process.env.DAILY_DOC_LIMIT ?? 5);
-  return Number.isFinite(n) && n > 0 ? n : 5;
-}
-
 export function getMaxFileMb(): number {
   const n = Number(process.env.MAX_FILE_MB ?? 20);
   return Number.isFinite(n) && n > 0 ? n : 20;

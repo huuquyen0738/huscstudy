@@ -357,8 +357,8 @@ export function SettingsView({ user }: { user: UserPublic }) {
           <span className="rounded-full bg-brand-soft px-3 py-1.5 text-brand">
             Mục tiêu {user.dailyGoal || 2} bài/ngày
           </span>
-          <span className="rounded-full bg-surface-2 px-3 py-1.5 text-muted">
-            Hôm nay đã xử lý {user.usage?.docsProcessed ?? 0} tài liệu
+          <span className="rounded-full bg-brand-soft px-3 py-1.5 text-brand">
+            Miễn phí • Không giới hạn lượt tải
           </span>
         </div>
       </section>

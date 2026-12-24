@@ -22,7 +22,7 @@ import {
 import { Modal } from "@/components/modal";
 import { useToast } from "@/components/toast";
 import { apiGet, apiSend, errorMessage, openUploadDialog, requestDueRefresh } from "@/lib/client";
-import type { DocumentSummaryDTO, Usage } from "@/lib/types";
+import type { DocumentSummaryDTO } from "@/lib/types";
 import { cn, getGreeting, pct } from "@/lib/utils";
 import { DocumentCard } from "./document-card";
 
@@ -30,21 +30,16 @@ type FilterKey = "all" | "ready" | "processing" | "error";
 
 export function LibraryView({
   initialDocs,
-  initialUsage,
-  dailyLimit,
   userName,
   justOnboarded,
 }: {
   initialDocs: DocumentSummaryDTO[];
-  initialUsage: Usage;
-  dailyLimit: number;
   userName: string;
   justOnboarded: boolean;
 }) {
   const router = useRouter();
   const { toast } = useToast();
   const [docs, setDocs] = useState(initialDocs);
-  const [usage, setUsage] = useState(initialUsage);
   const [filter, setFilter] = useState<FilterKey>("all");
   const [query, setQuery] = useState("");
   const [menuId, setMenuId] = useState<string | null>(null);
@@ -73,12 +68,6 @@ export function LibraryView({
     for (const d of initialDocs) prevStatusRef.current.set(d.id, d.status);
   }, [initialDocs]);
 
-  const [prevInitialUsage, setPrevInitialUsage] = useState(initialUsage);
-  if (prevInitialUsage !== initialUsage) {
-    setPrevInitialUsage(initialUsage);
-    setUsage(initialUsage);
-  }
-
   const hasProcessing = docs.some((d) => d.status === "processing");
 
   // Poll trạng thái xử lý khi còn tài liệu đang soạn.
@@ -90,12 +79,9 @@ export function LibraryView({
       try {
         const data = await apiGet<{
           documents: DocumentSummaryDTO[];
-          usage: Usage;
-          dailyLimit: number;
         }>("/api/documents");
         if (cancelled) return;
         setDocs(data.documents);
-        setUsage(data.usage);
         for (const d of data.documents) {
           const before = prevStatusRef.current.get(d.id);
           if (before === "processing" && d.status === "ready") {
@@ -164,9 +150,8 @@ export function LibraryView({
 
   const refresh = useCallback(async () => {
     try {
-      const data = await apiGet<{ documents: DocumentSummaryDTO[]; usage: Usage }>("/api/documents");
+      const data = await apiGet<{ documents: DocumentSummaryDTO[] }>("/api/documents");
       setDocs(data.documents);
-      setUsage(data.usage);
     } catch {
       /* giữ nguyên danh sách hiện tại */
     }
@@ -231,9 +216,6 @@ export function LibraryView({
       setBusyId(null);
     }
   }
-
-  const usedToday = usage.docsProcessed;
-  const remainingToday = Math.max(0, dailyLimit - usedToday);
 
   const filters: { key: FilterKey; label: string; count: number }[] = [
     { key: "all", label: "Tất cả", count: counts.all },
@@ -314,7 +296,7 @@ export function LibraryView({
           </button>
           <span className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 text-xs font-medium text-muted">
             <Sparkles className="size-3.5 text-accent-hover" aria-hidden />
-            Hôm nay còn {remainingToday}/{dailyLimit} lượt tải
+            Miễn phí • Không giới hạn lượt tải
           </span>
         </div>
       </div>
@@ -474,8 +456,8 @@ export function LibraryView({
         <div className="flex flex-col items-start gap-3 rounded-2xl border border-line bg-surface/70 px-4 py-3.5 text-sm text-ink-2 sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-start gap-2 leading-relaxed">
             <FileText className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
-            Em có thể tải lên PDF có chữ, DOCX, PPTX hoặc TXT — tối đa {dailyLimit} tài liệu mỗi
-            ngày. Tài liệu đang soạn sẽ tự cập nhật, em không cần tải lại trang.
+            Em có thể tải lên PDF có chữ, DOCX, PPTX hoặc TXT — hoàn toàn miễn phí, không giới
+            hạn lượt tải. Tài liệu đang soạn sẽ tự cập nhật, em không cần tải lại trang.
           </p>
           <button
             type="button"

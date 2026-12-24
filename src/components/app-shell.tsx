@@ -66,13 +66,11 @@ function profileSubtitle(user: UserPublic): string {
 export function AppShell({
   user,
   initialDue,
-  dailyLimit,
   maxFileMb,
   children,
 }: {
   user: UserPublic;
   initialDue: number;
-  dailyLimit: number;
   maxFileMb: number;
   children: ReactNode;
 }) {
@@ -374,8 +372,6 @@ export function AppShell({
         onClose={() => setUploadOpen(false)}
         onUploaded={handleUploaded}
         maxFileMb={maxFileMb}
-        dailyLimit={dailyLimit}
-        usedToday={user.usage.docsProcessed}
       />
     </div>
   );

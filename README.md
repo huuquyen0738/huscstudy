@@ -119,7 +119,6 @@ Sao chép `.env.example` thành `.env.local` nếu muốn thay đổi. Không b�
 | Biến | Mặc định | Ý nghĩa |
 | --- | --- | --- |
 | `HUSC_DATA_DIR` | `./data` | Thư mục lưu DB JSON, file tải lên và cache TTS |
-| `DAILY_DOC_LIMIT` | `5` | Số lượt tải tài liệu mỗi ngày cho mỗi hồ sơ |
 | `MAX_FILE_MB` | `20` | Dung lượng tối đa mỗi tệp |
 | `MAX_PDF_PAGES` | `150` | Số trang PDF tối đa được xử lý |
 | `MAX_LESSONS_PER_DOC` | `12` | Số bài tối đa sinh cho một tài liệu |

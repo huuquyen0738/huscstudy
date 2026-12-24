@@ -90,8 +90,6 @@ interface UploadDialogProps {
   onClose: () => void;
   onUploaded: (docId: string) => void;
   maxFileMb: number;
-  dailyLimit: number;
-  usedToday: number;
 }
 
 /** Hộp thoại tải tài liệu: chỉ gắn phần thân khi mở để mỗi lần mở đều bắt đầu sạch. */
@@ -104,8 +102,6 @@ function UploadDialogInner({
   onClose,
   onUploaded,
   maxFileMb,
-  dailyLimit,
-  usedToday,
 }: UploadDialogProps) {
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState("");
@@ -118,7 +114,6 @@ function UploadDialogInner({
   const dragDepth = useRef(0);
 
   const uploading = stage !== "idle";
-  const limitReached = usedToday >= dailyLimit;
 
   useEffect(() => {
     const t = setTimeout(() => closeRef.current?.focus(), 60);
@@ -165,7 +160,7 @@ function UploadDialogInner({
   };
 
   async function handleSubmit() {
-    if (!file || uploading || limitReached) return;
+    if (!file || uploading) return;
     setError(null);
     setStage("uploading");
     setPercent(0);
@@ -230,17 +225,6 @@ function UploadDialogInner({
         </div>
 
         <div className="space-y-4 px-5 pb-6 pt-3 sm:px-7">
-          {limitReached ? (
-            <div className="flex items-start gap-2.5 rounded-2xl border border-accent/40 bg-accent-soft px-3.5 py-3 text-sm leading-relaxed text-ink">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0 text-accent-hover" aria-hidden />
-              <span>
-                Hôm nay em đã tải lên đủ <strong>{dailyLimit}</strong> tài liệu (giới hạn mỗi ngày). Em quay
-                lại vào ngày mai hoặc xoá bớt tài liệu cũ trong thư viện nhé — thầy vẫn soạn bài cho
-                tài liệu mới vào ngày tiếp theo.
-              </span>
-            </div>
-          ) : null}
-
           {/* Vùng kéo thả */}
           {!file ? (
             <div
@@ -276,7 +260,7 @@ function UploadDialogInner({
                   pickFile(e.target.files?.[0] ?? null);
                   e.target.value = "";
                 }}
-                disabled={uploading || limitReached}
+                disabled={uploading}
                 aria-label="Chọn tệp tài liệu"
               />
               <span
@@ -294,7 +278,7 @@ function UploadDialogInner({
                 hoặc{" "}
                 <button
                   type="button"
-                  disabled={uploading || limitReached}
+                  disabled={uploading}
                   onClick={() => inputRef.current?.click()}
                   className="font-semibold text-brand underline decoration-brand/40 underline-offset-4 transition hover:decoration-brand disabled:opacity-50"
                 >
@@ -423,7 +407,7 @@ function UploadDialogInner({
           <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center sm:justify-between">
             <span className="inline-flex items-center gap-1.5 text-xs text-muted">
               <ShieldCheck className="size-3.5 shrink-0" aria-hidden />
-              Hôm nay: {Math.min(usedToday, dailyLimit)}/{dailyLimit} tài liệu
+              Miễn phí • Không giới hạn lượt tải
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -437,7 +421,7 @@ function UploadDialogInner({
               <button
                 type="button"
                 onClick={handleSubmit}
-                disabled={!file || uploading || limitReached}
+                disabled={!file || uploading}
                 className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-ink shadow-[0_14px_26px_-16px_rgba(9, 86, 158,0.9)] transition hover:bg-primary-hover active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
               >
                 {uploading ? (

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
-import { getDailyDocLimit, getMaxFileMb } from "@/lib/constants";
+import { getMaxFileMb } from "@/lib/constants";
 import { getDb } from "@/lib/db";
 import { toUserPublic } from "@/lib/dto";
 import { resumeProcessingForUser } from "@/lib/processor";
@@ -19,12 +19,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const due = countDueReviews(db, user.id);
 
   return (
-    <AppShell
-      user={toUserPublic(user)}
-      initialDue={due}
-      dailyLimit={getDailyDocLimit()}
-      maxFileMb={getMaxFileMb()}
-    >
+    <AppShell user={toUserPublic(user)} initialDue={due} maxFileMb={getMaxFileMb()}>
       {children}
     </AppShell>
   );

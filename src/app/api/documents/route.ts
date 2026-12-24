@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { jsonError, jsonOk } from "@/lib/api";
-import { getDailyDocLimit, getMaxFileMb } from "@/lib/constants";
+import { getMaxFileMb } from "@/lib/constants";
 import { getUploadsDir } from "@/lib/db";
 import { buildDocumentSummary } from "@/lib/dto";
 import { fileTypeFromName } from "@/lib/extract";
@@ -29,7 +29,6 @@ export async function GET() {
   return jsonOk({
     documents,
     usage: { ...user.usage },
-    dailyLimit: getDailyDocLimit(),
   });
 }
 
@@ -68,16 +67,6 @@ export async function POST(req: Request) {
       413,
       "FILE_TOO_LARGE",
       `Tệp nặng ${(file.size / 1024 / 1024).toFixed(1)} MB, vượt quá giới hạn ${getMaxFileMb()} MB. Em hãy nén hoặc tách nhỏ tài liệu nhé.`,
-    );
-  }
-
-  normalizeUsage(user);
-  const limit = getDailyDocLimit();
-  if (user.usage.docsProcessed >= limit) {
-    return jsonError(
-      429,
-      "DAILY_LIMIT",
-      `Hôm nay em đã tải lên ${limit} tài liệu (giới hạn mỗi ngày). Em quay lại vào ngày mai hoặc xoá bớt tài liệu cũ nhé.`,
     );
   }
 
