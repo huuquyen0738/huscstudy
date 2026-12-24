@@ -1099,7 +1099,7 @@ export function Classroom({
 
         {/* Sân khấu: bảng phấn + thầy Husc + phụ đề */}
         <div className="wall-surface relative overflow-hidden rounded-[22px] border border-line/60">
-          <div className="relative px-3 pt-4 sm:px-5 sm:pt-5">
+          <div className="relative px-3 pb-4 pt-4 sm:px-5 sm:pb-5 sm:pt-5">
             {currentSentence ? (
               <>
                 <div className="relative z-10 mr-[17%] sm:mr-[22%] lg:mr-[20%]">
@@ -1107,6 +1107,26 @@ export function Classroom({
                     note={currentSentence.board}
                     noteKey={`${lesson.level}-${currentSentence.id}`}
                     page={currentSentence.page}
+                    caption={
+                      <div className="flex items-start gap-2.5 sm:gap-3.5">
+                        <div className="flex shrink-0 flex-col items-start gap-1.5">
+                          <span className="rounded-md bg-chalk-accent/15 px-2 py-1 font-hand text-[14px] leading-none text-chalk-accent sm:text-base">
+                            {PHASE_LABELS[currentSentence.phase]}
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-chalk-muted">
+                            <BookOpen className="size-3" aria-hidden />
+                            Trang {currentSentence.page}
+                          </span>
+                        </div>
+                        <p className="min-h-[3.25rem] min-w-0 flex-1 text-[0.94rem] font-medium leading-relaxed text-chalk sm:min-h-[3.5rem] sm:text-[1.02rem] lg:text-[1.08rem]">
+                          <SubtitleText
+                            text={currentSentence.text}
+                            progress={progress}
+                            active={playing}
+                          />
+                        </p>
+                      </div>
+                    }
                   />
                 </div>
                 <MemoTeacher
@@ -1128,30 +1148,6 @@ export function Classroom({
               </div>
             )}
           </div>
-
-          {/* Phụ đề chạy chữ */}
-          {currentSentence ? (
-            <div className="relative z-30 mt-3 border-t border-black/20 bg-[#082a46]/95 px-4 py-3.5 sm:px-6">
-              <div className="flex items-start gap-2.5 sm:gap-3.5">
-                <div className="flex shrink-0 flex-col items-start gap-1.5">
-                  <span className="rounded-md bg-chalk-accent/15 px-2 py-1 font-hand text-[15px] leading-none text-chalk-accent sm:text-base">
-                    {PHASE_LABELS[currentSentence.phase]}
-                  </span>
-                  <span className="hidden items-center gap-1 text-[11px] font-medium text-chalk-muted sm:inline-flex">
-                    <BookOpen className="size-3" aria-hidden />
-                    Trang {currentSentence.page}
-                  </span>
-                </div>
-                <p className="min-h-[3.75rem] flex-1 text-[0.94rem] font-medium leading-relaxed text-chalk sm:min-h-[3.5rem] sm:text-[1.02rem] lg:text-[1.08rem]">
-                  <SubtitleText
-                    text={currentSentence.text}
-                    progress={progress}
-                    active={playing}
-                  />
-                </p>
-              </div>
-            </div>
-          ) : null}
         </div>
 
         {/* Điều khiển */}

@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import {
   ArrowRight,
   BookOpen,
@@ -394,12 +395,15 @@ export function Blackboard({
   page,
   className,
   compact = false,
+  caption,
 }: {
   note: BoardNote;
   noteKey: string | number;
   page?: number;
   className?: string;
   compact?: boolean;
+  /** Phụ đề / lời giảng đặt ngay trong bảng phấn để luôn đọc được trọn vẹn. */
+  caption?: ReactNode;
 }) {
   return (
     <div
@@ -447,6 +451,12 @@ export function Blackboard({
         <div key={noteKey} className="anim-chalk-in relative flex h-full flex-1 flex-col pr-10">
           <NoteBody note={note} />
         </div>
+
+        {caption ? (
+          <div className="relative z-10 mr-[13%] mt-3 rounded-xl border border-chalk/15 bg-[#03182b]/70 px-3.5 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-[2px] sm:mr-[15%] sm:mt-4 sm:px-4 sm:py-3.5">
+            {caption}
+          </div>
+        ) : null}
       </div>
 
       {/* Khay phấn */}
