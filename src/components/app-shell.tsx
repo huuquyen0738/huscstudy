@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { Logo, LogoMark } from "@/components/logo";
+import { LiquidDock, type LiquidDockItem } from "@/components/liquid-dock";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UploadDialog } from "@/components/upload-dialog";
 import { apiGet, onDueRefresh, onOpenUpload } from "@/lib/client";
@@ -179,6 +180,26 @@ export function AppShell({
     </nav>
   );
 
+  const dockItems: LiquidDockItem[] = NAV_ITEMS.map((item) => {
+    const badge =
+      item.href === "/on-tap" && due > 0 ? (due > 9 ? "9+" : due) : null;
+    return {
+      id: item.href,
+      href: item.href,
+      label: item.label,
+      ariaLabel:
+        item.href === "/on-tap" && due > 0
+          ? `${item.label}, ${due} câu cần ôn`
+          : item.label,
+      icon: item.icon,
+      badge,
+    };
+  });
+  const activeDockIndex = Math.max(
+    0,
+    NAV_ITEMS.findIndex((item) => item.match(pathname)),
+  );
+
   return (
     <div className="paper-texture min-h-dvh">
       {/* ───────── Sidebar (desktop) ───────── */}
@@ -332,40 +353,17 @@ export function AppShell({
         </main>
       </div>
 
-      {/* ───────── Bottom nav (mobile) — dải kính nổi ───────── */}
-      <nav
-        className="glass-panel fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 rounded-[26px] p-1.5 lg:hidden"
-        aria-label="Điều hướng nhanh"
-      >
-        <div className="grid grid-cols-4 gap-1">
-          {NAV_ITEMS.map((item) => {
-            const active = item.match(pathname);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "relative flex flex-col items-center gap-0.5 rounded-[19px] py-2 text-[10.5px] font-semibold transition-all duration-300",
-                  active
-                    ? "bg-brand-soft text-brand shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]"
-                    : "text-muted hover:bg-surface-2/70 hover:text-ink",
-                )}
-              >
-                <span className="relative">
-                  <item.icon className="size-[21px]" aria-hidden />
-                  {item.href === "/on-tap" && due > 0 ? (
-                    <span className="absolute -right-2.5 -top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[9px] font-bold text-accent-ink shadow-sm">
-                      {due > 9 ? "9+" : due}
-                    </span>
-                  ) : null}
-                </span>
-                {item.label}
-              </Link>
-            );
-          })}
+      {/* ───────── Bottom dock (mobile) — thanh kính lỏng có thấu kính trượt ───────── */}
+      <div className="fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex justify-center px-3 lg:hidden">
+        <div className="w-full max-w-[440px]">
+          <LiquidDock
+            items={dockItems}
+            activeIndex={activeDockIndex}
+            variant="dock"
+            ariaLabel="Điều hướng nhanh"
+          />
         </div>
-      </nav>
+      </div>
 
       <UploadDialog
         open={uploadOpen}

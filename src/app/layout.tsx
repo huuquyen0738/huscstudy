@@ -61,6 +61,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <noscript>
+          <style>{`[data-intro-gate]{display:none!important}`}</style>
+        </noscript>
       </head>
       <body className="flex min-h-full flex-col font-sans">
         <ToastProvider>{children}</ToastProvider>

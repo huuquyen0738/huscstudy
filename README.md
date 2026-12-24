@@ -22,6 +22,8 @@ HuscStudy biến một tài liệu học tập (PDF, DOCX, PPTX, TXT) thành **b
 - **Tiến độ**: mục tiêu hằng ngày, chuỗi ngày học, tỷ lệ hoàn thành, điểm kiểm tra.
 - **Cài đặt**: sửa hồ sơ, mục tiêu mỗi ngày, xem trước và chọn nhân vật thầy/cô, giọng đọc/tốc độ, giao diện Sáng – Tối – Theo máy, xoá hồ sơ để bắt đầu lại.
 - Giao diện tiếng Việt, tông **xanh trời dễ đọc** trên nền "giấy ấm – bảng phấn", bề mặt kính **Liquid Glass** (có fallback cho trình duyệt cũ), hiệu ứng chuyển trang nhẹ và tôn trọng `prefers-reduced-motion`; responsive, có chế độ tối.
+- **Màn hình giới thiệu trước khi vào web**: lớp chào kính lỏng trên nền trời sâu giới thiệu HuscStudy và 3 điểm nổi bật, có nút *Vào trang web*, *Vào học ngay* và *Bỏ qua*; chỉ hiện một lần trong mỗi phiên trình duyệt, hỗ trợ bàn phím (Esc, Tab) và giảm chuyển động.
+- **Thanh điều hướng Liquid Dock**: menu đầu trang chủ (desktop), dock nổi (mobile/tablet của trang chủ và ứng dụng) dùng thấu kính kính lỏng trượt có lò xo giữa 4 điểm đến; kéo được bằng chuột/cảm ứng, dùng phím mũi tên/Home/End, giữ nguyên liên kết thật và trạng thái `aria-current`.
 
 ## Công nghệ
 
@@ -42,7 +44,7 @@ npm install
 npm run dev
 ```
 
-Mở http://localhost:3000 → bấm **Bắt đầu học** → điền khảo sát ngắn → vào thư viện.
+Mở http://localhost:3000 → xem màn hình giới thiệu, bấm **Vào trang web** → bấm **Bắt đầu học** → điền khảo sát ngắn → vào thư viện.
 
 Chạy bản production:
 

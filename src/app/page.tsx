@@ -2,50 +2,39 @@ import Link from "next/link";
 import { ArrowRight, Clock3, Gift, PlayCircle, ShieldCheck, Sparkles } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { IntroGate } from "@/components/landing/intro-gate";
+import { LandingDock } from "@/components/landing/landing-dock";
 import { HeroVisual } from "@/components/landing/hero-visual";
 import { DemoSection, FeaturesSection, HowItWorks, TrustStrip } from "@/components/landing/sections";
 import { FaqSection, FinalCta, LandingFooter, SampleLibrarySection } from "@/components/landing/lower";
 
-const NAV_LINKS = [
-  { label: "Cách hoạt động", href: "#cach-hoat-dong" },
-  { label: "Xem thầy giảng thử", href: "#xem-thu" },
-  { label: "Tính năng", href: "#tinh-nang" },
-  { label: "Thư viện mẫu", href: "#thu-vien-mau" },
-];
-
 export default function LandingPage() {
   return (
-    <div className="paper-texture flex min-h-dvh flex-col">
-      {/* ───────── Thanh điều hướng ───────── */}
-      <header className="glass-surface sticky top-0 z-50 border-b border-line/70">
-        <div className="mx-auto flex h-17 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-          <Logo />
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Trang chủ">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="rounded-full px-3.5 py-2 text-sm font-medium text-ink-2 transition hover:bg-surface-2 hover:text-ink"
+    <>
+      <IntroGate />
+      <div className="paper-texture flex min-h-dvh flex-col pb-24 lg:pb-0">
+        {/* ───────── Thanh điều hướng kính lỏng ───────── */}
+        <header className="glass-surface sticky top-0 z-50 border-b border-line/70">
+          <div className="relative mx-auto flex h-17 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+            <Logo />
+            <div className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 lg:block">
+              <LandingDock variant="bar" />
+            </div>
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
+              <Link
+                href="/thu-vien"
+                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-ink shadow-[0_12px_24px_-14px_rgba(9, 86, 158,0.9)] transition hover:bg-primary-hover sm:px-5"
               >
-                {link.label}
-              </a>
-            ))}
-          </nav>
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <Link
-              href="/thu-vien"
-              className="inline-flex h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-ink shadow-[0_12px_24px_-14px_rgba(9, 86, 158,0.9)] transition hover:bg-primary-hover sm:px-5"
-            >
-              <span className="hidden xs:inline sm:inline">Bắt đầu học</span>
-              <span className="sm:hidden">Học ngay</span>
-              <ArrowRight className="size-4" aria-hidden />
-            </Link>
+                <span className="hidden sm:inline">Bắt đầu học</span>
+                <span className="sm:hidden">Học ngay</span>
+                <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
 
-      <main className="flex-1">
+        <main className="flex-1">
         {/* ───────── Hero ───────── */}
         <section className="relative overflow-hidden">
           <div className="pointer-events-none absolute inset-0" aria-hidden>
@@ -129,7 +118,15 @@ export default function LandingPage() {
         <FinalCta />
       </main>
 
-      <LandingFooter />
-    </div>
+        <LandingFooter />
+
+        {/* ───────── Dock nổi trên mobile / tablet ───────── */}
+        <div className="fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex justify-center px-3 lg:hidden">
+          <div className="w-full max-w-[440px]">
+            <LandingDock variant="dock" />
+          </div>
+        </div>
+      </div>
+    </>
   );
 }
