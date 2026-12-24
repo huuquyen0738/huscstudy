@@ -1,5 +1,6 @@
 import JSZip from "jszip";
 import { SUPPORTED_EXTENSIONS } from "./constants";
+import { readEnv } from "./runtime";
 import type { FileType, Language } from "./types";
 import { detectLanguage } from "./text";
 
@@ -32,7 +33,7 @@ export class ExtractionError extends Error {
   }
 }
 
-const MAX_PDF_PAGES = Number(process.env.MAX_PDF_PAGES ?? 150);
+const MAX_PDF_PAGES = Number(readEnv("MAX_PDF_PAGES") || 150);
 
 function normalizeExtracted(raw: string): string {
   return raw

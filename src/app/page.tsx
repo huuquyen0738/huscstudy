@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Clock3, Gift, PlayCircle, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, Clock3, Gift, Github, PlayCircle, ShieldCheck, Smartphone, Sparkles } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { IntroGate } from "@/components/landing/intro-gate";
@@ -7,6 +7,7 @@ import { LandingDock } from "@/components/landing/landing-dock";
 import { HeroVisual } from "@/components/landing/hero-visual";
 import { DemoSection, FeaturesSection, HowItWorks, TrustStrip } from "@/components/landing/sections";
 import { FaqSection, FinalCta, LandingFooter, SampleLibrarySection } from "@/components/landing/lower";
+import { APK_URL, REPO_URL } from "@/lib/site-links";
 
 export default function LandingPage() {
   return (
@@ -84,6 +85,25 @@ export default function LandingPage() {
                 >
                   <PlayCircle className="size-5 text-brand" aria-hidden />
                   Xem thầy giảng thử
+                </a>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+                <a
+                  href={APK_URL}
+                  className="inline-flex items-center gap-1.5 font-semibold text-brand underline decoration-brand/30 underline-offset-4 transition hover:decoration-brand"
+                >
+                  <Smartphone className="size-4" aria-hidden />
+                  Tải app Android (APK)
+                </a>
+                <a
+                  href={REPO_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-medium text-ink-2 transition hover:text-brand"
+                >
+                  <Github className="size-4" aria-hidden />
+                  Mã nguồn trên GitHub
                 </a>
               </div>
 

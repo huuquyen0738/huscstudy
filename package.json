@@ -8,7 +8,10 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
-    "lint": "eslint"
+    "lint": "eslint",
+    "build:static": "node scripts/build-static.mjs",
+    "preview:static": "node scripts/serve-static.mjs",
+    "build:apk": "node scripts/build-apk.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

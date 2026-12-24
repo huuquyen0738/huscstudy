@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Nền xanh trời -->
+    <path
+        android:fillColor="#0972B8"
+        android:pathData="M10,0 L98,0 A10,10 0 0 1 108,10 L108,98 A10,10 0 0 1 98,108 L10,108 A10,10 0 0 1 0,98 L0,10 A10,10 0 0 1 10,0 Z" />
+    <!-- Quyển sách mở: trang trái -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M22,34 L50,34 C53,34 55,36 55,39 L55,78 C50,74 44,73 38,73 L22,73 Z" />
+    <!-- Trang phải -->
+    <path
+        android:fillColor="#D7ECFB"
+        android:pathData="M86,34 L58,34 C55,34 53,36 53,39 L53,78 C58,74 64,73 70,73 L86,73 Z" />
+    <!-- Dòng chữ gợi ý trên trang -->
+    <path
+        android:fillColor="#0972B8"
+        android:pathData="M28,44 L47,44 L47,48 L28,48 Z M28,53 L49,53 L49,57 L28,57 Z M59,44 L78,44 L78,48 L59,48 Z M59,53 L76,53 L76,57 L59,57 Z" />
+</vector>

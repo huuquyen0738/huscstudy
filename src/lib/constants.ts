@@ -1,3 +1,5 @@
+import { readEnv } from "./runtime";
+
 export const APP_NAME = "HuscStudy";
 export const APP_TAGLINE = "Gia sư tài liệu thông minh";
 
@@ -29,16 +31,16 @@ export const LEARNER_TYPE_LABELS = {
 export const DEFAULT_DAILY_GOAL = 2;
 
 export function getMaxFileMb(): number {
-  const n = Number(process.env.MAX_FILE_MB ?? 20);
+  const n = Number(readEnv("MAX_FILE_MB") || 20);
   return Number.isFinite(n) && n > 0 ? n : 20;
 }
 
 export function getMaxPdfPages(): number {
-  const n = Number(process.env.MAX_PDF_PAGES ?? 150);
+  const n = Number(readEnv("MAX_PDF_PAGES") || 150);
   return Number.isFinite(n) && n > 0 ? n : 150;
 }
 
 export function getMaxLessons(): number {
-  const n = Number(process.env.MAX_LESSONS_PER_DOC ?? 12);
+  const n = Number(readEnv("MAX_LESSONS_PER_DOC") || 12);
   return Number.isFinite(n) && n > 0 ? n : 12;
 }

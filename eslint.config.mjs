@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Worker pdf.js sao chép từ node_modules (tệp build sẵn, không sửa tay)
+    "public/**",
+    "android/build/**",
   ]),
 ]);
 

@@ -10,6 +10,7 @@ import {
   X,
 } from "lucide-react";
 import { ACCEPT_ATTR, SUPPORTED_EXTENSIONS } from "@/lib/constants";
+import { ensureStaticApi } from "@/lib/static-client";
 import type { DocumentSummaryDTO } from "@/lib/types";
 import { cn, formatBytes } from "@/lib/utils";
 
@@ -39,50 +40,42 @@ function validateFile(file: File, maxFileMb: number): string | null {
   return null;
 }
 
-function uploadFile(
+async function uploadFile(
   file: File,
   title: string,
   onProgress: (percent: number) => void,
 ): Promise<DocumentSummaryDTO> {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", "/api/documents");
-    xhr.withCredentials = true;
-    xhr.responseType = "text";
+  ensureStaticApi();
+  const form = new FormData();
+  form.append("file", file);
+  if (title.trim()) form.append("title", title.trim());
 
-    xhr.upload.onprogress = (e) => {
-      if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
-    };
-    xhr.onerror = () => reject(new Error("Không gửi được tệp lên máy chủ. Em kiểm tra mạng rồi thử lại nhé."));
-    xhr.onabort = () => reject(new Error("Quá trình tải lên đã bị huỷ."));
-    xhr.ontimeout = () => reject(new Error("Tải tệp lên quá lâu. Em thử lại với tệp nhỏ hơn nhé."));
-    xhr.timeout = 120_000;
-    xhr.onload = () => {
-      let data: { message?: string; error?: string; document?: DocumentSummaryDTO } | null = null;
-      try {
-        data = JSON.parse(xhr.responseText);
-      } catch {
-        data = null;
-      }
-      if (xhr.status >= 200 && xhr.status < 300 && data?.document) {
-        resolve(data.document);
-      } else {
-        reject(
-          new Error(
-            data?.message ||
-              (xhr.status === 413
-                ? "Tệp quá lớn so với giới hạn cho phép."
-                : "Không tải được tài liệu lên. Em hãy thử lại nhé."),
-          ),
-        );
-      }
-    };
+  onProgress(12);
+  let res: Response;
+  try {
+    res = await fetch("/api/documents", {
+      method: "POST",
+      credentials: "same-origin",
+      body: form,
+    });
+  } catch {
+    throw new Error("Không gửi được tệp lên máy chủ. Em kiểm tra mạng rồi thử lại nhé.");
+  }
+  onProgress(100);
 
-    const form = new FormData();
-    form.append("file", file);
-    if (title.trim()) form.append("title", title.trim());
-    xhr.send(form);
-  });
+  let data: { message?: string; error?: string; document?: DocumentSummaryDTO } | null = null;
+  try {
+    data = await res.json();
+  } catch {
+    data = null;
+  }
+  if (res.ok && data?.document) return data.document;
+  throw new Error(
+    data?.message ||
+      (res.status === 413
+        ? "Tệp quá lớn so với giới hạn cho phép."
+        : "Không tải được tài liệu lên. Em hãy thử lại nhé."),
+  );
 }
 
 interface UploadDialogProps {

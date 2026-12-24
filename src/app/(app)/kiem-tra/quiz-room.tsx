@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/components/toast";
 import { apiSend, errorMessage, requestDueRefresh } from "@/lib/client";
+import { lessonHref } from "@/lib/paths";
 import type { PublicQuestion, QuizAttemptResult, QuizPayload } from "@/lib/types";
 import { cn, uid } from "@/lib/utils";
 
@@ -160,7 +161,7 @@ export function QuizRoom({ initialQuiz }: { initialQuiz: QuizPayload }) {
             Em quay lại nghe bài giảng nhé. Nếu tài liệu được soạn lại, câu hỏi sẽ xuất hiện tại đây.
           </p>
           <Link
-            href={`/bai-hoc/${lesson.id}`}
+            href={lessonHref(lesson.id)}
             className="mt-5 inline-flex h-11 items-center gap-1.5 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-ink transition hover:bg-primary-hover"
           >
             <ArrowLeft className="size-4" aria-hidden />
@@ -195,7 +196,7 @@ export function QuizRoom({ initialQuiz }: { initialQuiz: QuizPayload }) {
     return (
       <div className="mx-auto max-w-2xl space-y-4">
         <Link
-          href={`/bai-hoc/${lesson.id}`}
+          href={lessonHref(lesson.id)}
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-2 transition hover:text-brand"
         >
           <ArrowLeft className="size-4" aria-hidden />
@@ -296,7 +297,7 @@ export function QuizRoom({ initialQuiz }: { initialQuiz: QuizPayload }) {
                       ) : null}
                     </div>
                     <Link
-                      href={`/bai-hoc/${lesson.id}`}
+                      href={lessonHref(lesson.id)}
                       className="mt-0.5 hidden shrink-0 items-center gap-1 text-[11px] font-semibold text-brand transition hover:gap-1.5 sm:inline-flex"
                     >
                       Ôn lại
@@ -336,7 +337,7 @@ export function QuizRoom({ initialQuiz }: { initialQuiz: QuizPayload }) {
               Làm lại bài kiểm tra
             </button>
             <Link
-              href={`/bai-hoc/${lesson.id}`}
+              href={lessonHref(lesson.id)}
               className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-4 text-sm font-semibold text-ink-2 transition hover:border-line-strong hover:text-ink"
             >
               <BookOpen className="size-4" aria-hidden />
@@ -353,7 +354,7 @@ export function QuizRoom({ initialQuiz }: { initialQuiz: QuizPayload }) {
             ) : null}
             {lesson.nextLesson ? (
               <Link
-                href={`/bai-hoc/${lesson.nextLesson.id}`}
+                href={lessonHref(lesson.nextLesson.id)}
                 className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-ink shadow-[0_12px_22px_-14px_rgba(9, 86, 158,0.9)] transition hover:bg-primary-hover sm:ml-auto"
               >
                 Học bài tiếp theo
@@ -377,7 +378,7 @@ export function QuizRoom({ initialQuiz }: { initialQuiz: QuizPayload }) {
       {/* Đường dẫn + tiêu đề */}
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <Link
-          href={`/bai-hoc/${lesson.id}`}
+          href={lessonHref(lesson.id)}
           className="inline-flex min-w-0 items-center gap-1.5 text-sm font-semibold text-ink-2 transition hover:text-brand"
         >
           <ArrowLeft className="size-4 shrink-0" aria-hidden />
@@ -404,7 +405,7 @@ export function QuizRoom({ initialQuiz }: { initialQuiz: QuizPayload }) {
           <span>
             Em chưa nghe hết bài giảng. Vẫn làm kiểm tra được nhé, nhưng nghe thầy giảng trước rồi
             làm sẽ dễ hơn nhiều.{" "}
-            <Link href={`/bai-hoc/${lesson.id}`} className="font-semibold text-brand underline-offset-2 hover:underline">
+            <Link href={lessonHref(lesson.id)} className="font-semibold text-brand underline-offset-2 hover:underline">
               Quay lại nghe giảng
             </Link>
           </span>

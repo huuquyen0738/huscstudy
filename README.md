@@ -4,6 +4,12 @@ HuscStudy biến một tài liệu học tập (PDF, DOCX, PPTX, TXT) thành **b
 
 Ứng dụng chạy **không cần đăng nhập, không mật khẩu, không bắt buộc API key** — chỉ cần một khảo sát 30 giây để thầy biết gọi em là ai và chọn cách giảng vừa sức. Phần AI dùng endpoint miễn phí không cần khoá khi chưa cấu hình gì, và tự quay về bộ xử lý cục bộ nếu AI bận.
 
+- 🌐 **Bản web công khai (GitHub Pages, không cần máy chủ):** <https://huuquyen0738.github.io/huscstudy/>
+- 📱 **Tải app Android (APK):** <https://github.com/huuquyen0738/huscstudy/releases/latest/download/HuscStudy.apk>
+- 💻 **Mã nguồn:** <https://github.com/huuquyen0738/huscstudy>
+
+> Bản GitHub Pages và app Android là bản **local-first**: tệp tài liệu được đọc và lưu ngay trong trình duyệt/thiết bị (IndexedDB), không cần máy chủ. Bản chạy máy chủ Node (bên dưới) vẫn giữ nguyên đầy đủ và ổn định hơn cho AI nếu em tự host kèm API key.
+
 ## Tính năng
 
 - **Khảo sát nhanh thay cho tài khoản**: họ tên, học sinh (lớp 6–12) hay sinh viên (Năm 1–5+), ngành học. Hồ sơ được ghi nhớ bằng cookie `husc_profile`; không có email, mật khẩu hay đăng ký.
@@ -30,7 +36,8 @@ HuscStudy biến một tài liệu học tập (PDF, DOCX, PPTX, TXT) thành **b
 - Next.js 16.5.3 (App Router) + React 19.3.1 + TypeScript strict
 - Tailwind CSS v4
 - `pdfjs-dist`, `jszip` (đọc DOCX/PPTX), `lucide-react`
-- Lưu trữ cục bộ dạng JSON (`data/db.json`) + file tải lên trong `data/uploads`
+- Bản máy chủ: lưu trữ JSON (`data/db.json`) + file tải lên trong `data/uploads`
+- Bản tĩnh GitHub Pages: dữ liệu trong trình duyệt — IndexedDB `huscstudy-static` (tệp gốc ở store `files`, DB ở `kv`, fallback `localStorage`) — xem `src/lib/static-store.ts`, `static-api.ts`, `extract-browser.ts`
 - Sinh bài giảng/câu hỏi **offline ngay trên máy chủ**: bộ sinh nội dung xác định (không gọi dịch vụ AI bên ngoài), ưu tiên câu văn hoàn chỉnh, lọc dòng rác/biểu mẫu/bảng, trích từ khoá, tạo câu hỏi điền khuyết có phương án nhiễu cùng độ dài và không trùng lặp giữa các bài.
 - Rút ý chính nhanh bằng thuật toán cục bộ (`src/lib/brief.ts`): TF‑IDF + tín hiệu câu định nghĩa/tiêu đề mục + ưu tiên phần "Tóm tắt" + chọn MMR có kiểm soát trùng lặp, không gọi mô hình ngoài.
 - Lớp AI tuỳ chọn (`src/lib/ai.ts`): gọi API OpenAI-compatible (OpenAI, OpenRouter, Groq, DeepSeek, Ollama…) hoặc Gemini; chưa cấu hình thì dùng endpoint miễn phí không cần khoá và tự dự phòng cục bộ khi bị giới hạn tần suất.
@@ -60,12 +67,41 @@ npm run typecheck
 npm run lint
 ```
 
-## Triển khai lên web (Docker / Render / Railway / Fly)
+## Bản web trên GitHub Pages & app Android
 
-Ứng dụng cần **máy chủ Node.js chạy thường trực** và **thư mục ghi được** để lưu DB JSON, tệp tải lên và cache TTS — vì vậy không chạy được trên GitHub Pages thuần tĩnh. Repo đã kèm sẵn:
+### Web tĩnh — chạy trực tiếp trên GitHub Pages
+
+Trang <https://huuquyen0738.github.io/huscstudy/> được xuất tĩnh hoàn toàn (`out/`) và tự deploy bằng workflow `.github/workflows/pages.yml` mỗi khi push lên `main`:
+
+```bash
+npm run build:static      # xuất bản tĩnh vào out/ với basePath /huscstudy (tạm cất src/app/api, bỏ qua API routes)
+npm run preview:static    # xem thử tại http://localhost:4173/huscstudy/
+```
+
+- Trong bản tĩnh, `src/lib/static-client.ts` chặn các lời gọi `/api/*` và chuyển cho `src/lib/static-api.ts` xử lý hoàn toàn trong trình duyệt: khảo sát, tạo hồ sơ + 2 tài liệu mẫu, tải tệp (PDF/DOCX/PPTX/TXT trích bằng `src/lib/extract-browser.ts` + `pdfjs-dist` worker ở `public/pdf.worker.min.mjs`), soạn bài giảng, ghi chú, kiểm tra, ôn tập 1–3–7 ngày, tiến độ, phân tích tài liệu, hỏi đáp, báo lỗi, đổi tên/xoá/soạn lại.
+- Mọi thứ được lưu trong **IndexedDB của trình duyệt** trên chính thiết bị của em; đổi trình duyệt/thiết bị hoặc xoá dữ liệu trình duyệt sẽ bắt đầu lại từ khảo sát. Không có máy chủ nào nhận tệp của em.
+- **AI trên bản tĩnh:** Hỏi thầy và Phân tích nội dung thử gọi endpoint miễn phí không cần khoá (Pollinations) trực tiếp từ trình duyệt; nếu mạng/CORS/chờ quá lâu hoặc endpoint bận, ứng dụng tự chuyển sang bộ trả lời và phân tích **cục bộ** ngay trên tài liệu (có trích trang). Muốn AI ổn định, hãy tự chạy bản máy chủ kèm API key (xem bên dưới).
+- **Giọng đọc:** audio gọi trực tiếp Google Translate TTS (`https://translate.googleapis.com/translate_tts?...&client=gtx`), không cần `/api/tts`; câu quá dài được chia nhỏ.
+
+### App Android (APK)
+
+- Tệp cài đặt: **HuscStudy.apk** tại <https://github.com/huuquyen0738/huscstudy/releases/latest/download/HuscStudy.apk> (mục **Releases** của repo, workflow `.github/workflows/android.yml` tự build và đính kèm mỗi khi đẩy tag `v*`, ví dụ `v1.0.0`).
+- Yêu cầu Android 7.0+ (minSdk 24, targetSdk 35). App là vỏ WebView gọn nhẹ (`android/src/com/huscstudy/app/MainActivity.java`) mở bản web GitHub Pages, hỗ trợ chọn tệp để tải tài liệu lên, phát audio giảng, điều hướng Back của Android; liên kết ngoài mở bằng trình duyệt.
+- APK được ký bằng khoá debug cố định (`android/debug.keystore`, mật khẩu `android`) để cài trực tiếp/sideload và cập nhật ổn định — **không dùng để đăng Play Store**.
+- Build tại máy (cần JDK 17+ và Android SDK có platform `android-35` + build-tools `35.0.1`):
+
+```bash
+npm run build:apk         # → android/build/HuscStudy.apk (tự sinh android/debug.keystore nếu chưa có)
+```
+
+## Triển khai bản máy chủ Node (Docker / Render / Railway / Fly)
+
+Bản máy chủ đầy đủ cần **máy chủ Node.js chạy thường trực** và **thư mục ghi được** để lưu DB JSON, tệp tải lên và cache TTS — phù hợp khi muốn AI ổn định với API key hoặc lưu dữ liệu tập trung. Repo đã kèm sẵn:
 
 - `Dockerfile` (Node 22 Alpine, cổng 3000, dữ liệu tại `/app/data`) và `.dockerignore`;
 - `.github/workflows/ci.yml` để GitHub Actions tự kiểm tra kiểu dữ liệu, lint và build mỗi lần push;
+- `.github/workflows/pages.yml` build bản tĩnh và deploy GitHub Pages;
+- `.github/workflows/android.yml` build APK và đính kèm vào GitHub Release khi đẩy tag `v*`;
 - `render.yaml` mẫu cho Render (có ổ đĩa gắn vào `/app/data`).
 
 Chạy bằng Docker tại máy hoặc VPS:
@@ -100,10 +136,12 @@ git push -u origin main
 
 1. **Khảo sát** (`/bat-dau`): gửi thông tin tới `POST /api/profile`. Hồ sơ được tạo mới và đặt cookie `husc_profile`; nếu là học sinh, phần ngành học không bắt buộc.
 2. **Tải tài liệu** (`/thu-vien`): `POST /api/documents` kiểm tra định dạng (`pdf`, `docx`, `pptx`, `txt`), dung lượng, số trang PDF, chuẩn hoá văn bản, tách đoạn/bảng/công thức rồi soạn bài giảng.
-3. **Học** (`/bai-hoc/[lessonId]`): bài giảng 5 bước, phụ đề, âm thanh, hỏi đáp, ghi chú; hoàn thành bài được ghi vào tiến độ.
-4. **Kiểm tra** (`/bai-hoc/[lessonId]/kiem-tra`): trả lời từng câu → `POST /api/attempts` chấm ngay và trả lời giải thích. Câu sai tự tạo lịch ôn sau 1 ngày.
+3. **Học** (`/bai-hoc?id=<lessonId>`): bài giảng 5 bước, lớp học có bảng phấn/phụ đề/âm thanh, hỏi đáp, ghi chú; hoàn thành bài được ghi vào tiến độ.
+4. **Kiểm tra** (`/kiem-tra?id=<lessonId>`): trả lời từng câu → `POST /api/attempts` chấm ngay và trả lời giải thích. Câu sai tự tạo lịch ôn sau 1 ngày.
 5. **Ôn tập** (`/on-tap`): `GET /api/reviews/today` gom câu đến hạn theo chu kỳ 1/3/7 ngày; trả lời đúng giãn chu kỳ, đủ 7 ngày thì đánh dấu đã thuộc.
 6. **Tiến độ & cài đặt** (`/tien-do`, `/cai-dat`): thống kê học tập, đổi hồ sơ/mục tiêu/giao diện/giọng đọc.
+
+Các trang chi tiết dùng query (`?id=...`) thay cho route động để bản xuất tĩnh trên GitHub Pages chạy được mà không cần máy chủ; bản máy chủ cũng dùng chung đường dẫn này.
 
 ### Giọng đọc (TTS)
 
@@ -137,10 +175,13 @@ Sao chép `.env.example` thành `.env.local` nếu muốn thay đổi. Không b�
 | `AZURE_SPEECH_KEY` | _(trống)_ | Khoá Azure Speech (tuỳ chọn) |
 | `AZURE_SPEECH_REGION` | _(trống)_ | Vùng Azure Speech, ví dụ `southeastasia` |
 | `NEXT_PUBLIC_APP_URL` | _(trống)_ | URL công khai khi chạy sau HTTPS/proxy |
+| `NEXT_PUBLIC_HUSC_STATIC` | _(trống)_ | `1` khi build bản tĩnh (script `build:static` tự đặt) |
+| `NEXT_PUBLIC_BASE_PATH` | `/huscstudy` (bản tĩnh) | Tiền tố đường dẫn khi deploy dưới thư mục con của GitHub Pages |
 
 ## Dữ liệu & quyền riêng tư
 
-- Mọi dữ liệu nằm ở `data/`: `data/db.json`, `data/uploads/`, `data/tts/`. Tệp gốc không được gửi nguyên vẹn cho dịch vụ AI: khi dùng AI, chỉ các đoạn trích liên quan (Hỏi thầy) hoặc bản tóm tắt có chọn lọc (Phân tích nội dung) được gửi tới nhà cung cấp AI đang cấu hình. Đặt `AI_PROVIDER=off` nếu muốn tắt hoàn toàn AI và chỉ dùng bộ xử lý cục bộ.
+- **Bản tĩnh GitHub Pages / APK:** mọi dữ liệu (hồ sơ, tệp gốc, bài giảng, ghi chú, tiến độ) nằm trong IndexedDB `huscstudy-static` của trình duyệt/WebView trên máy em; không có máy chủ HuscStudy nào nhận dữ liệu. Xoá hồ sơ trong **Cài đặt** hoặc xoá dữ liệu trang web sẽ xoá toàn bộ. Khi dùng AI, chỉ đoạn trích liên quan/câu hỏi được gửi tới endpoint AI công khai; nếu không kết nối được, mọi thứ xử lý cục bộ.
+- **Bản máy chủ:** dữ liệu nằm ở `data/`: `data/db.json`, `data/uploads/`, `data/tts/`. Tệp gốc không được gửi nguyên vẹn cho dịch vụ AI: khi dùng AI, chỉ các đoạn trích liên quan (Hỏi thầy) hoặc bản tóm tắt có chọn lọc (Phân tích nội dung) được gửi tới nhà cung cấp AI đang cấu hình. Đặt `AI_PROVIDER=off` nếu muốn tắt hoàn toàn AI và chỉ dùng bộ xử lý cục bộ.
 - Hồ sơ gắn với trình duyệt bằng cookie nhỏ `husc_profile`. Xoá cookie hoặc dùng thiết bị khác sẽ bắt đầu lại từ khảo sát.
 - Muốn đặt lại toàn bộ ứng dụng: dừng máy chủ và xoá thư mục `data/` (ứng dụng sẽ tự tạo lại khi chạy).
 - Có thể xoá hồ sơ hiện tại ngay trong **Cài đặt → Xoá hồ sơ & bắt đầu lại**.
@@ -152,24 +193,32 @@ src/
   app/
     page.tsx                     Trang giới thiệu
     bat-dau/                     Khảo sát ngắn (không đăng nhập)
-    (app)/                       Khu vực đã có hồ sơ
+    (app)/                       Khu vực đã có hồ sơ (dữ liệu tải phía client qua API)
       thu-vien/                  Thư viện tài liệu
-      tai-lieu/[id]/             Chi tiết tài liệu, Ý chính nhanh & lộ trình
-      bai-hoc/[lessonId]/        Lớp học, kiểm tra
+      tai-lieu/                  Chi tiết tài liệu (?id=), Ý chính nhanh & lộ trình
+      bai-hoc/                   Lớp học (?id=&level=), kiểm tra ở kiem-tra/?id=
+      kiem-tra/                  Phòng kiểm tra cuối bài
       on-tap/                    Ôn tập 1–3–7 ngày
       tien-do/                   Tiến độ học tập
       cai-dat/                   Cài đặt
-    api/                         Các route API (documents, lessons, attempts, reviews, notes, reports, tts, profile…)
+    api/                         Các route API máy chủ (documents, lessons, attempts, reviews, notes, reports, stats, profile…)
     not-found.tsx                Trang 404
-  components/                    UI dùng chung, thầy Husc SVG, toast…
+  components/                    UI dùng chung, thầy Husc SVG, toast, Liquid Dock, IntroGate…
   lib/
-    extract.ts                   Đọc PDF/DOCX/PPTX/TXT
+    extract.ts / extract-browser.ts  Đọc PDF/DOCX/PPTX/TXT (máy chủ / trình duyệt)
     generator.ts                 Sinh bài giảng 5 bước + câu hỏi
     brief.ts                     Rút ý chính nhanh (TF-IDF + MMR, kèm trang nguồn)
     ai.ts                        Gọi nhà cung cấp AI (OpenAI-compatible / Gemini / keyless) + dự phòng
     qa-ai.ts                     Hỏi thầy bằng AI bám sát đoạn trích tài liệu
     analysis.ts                  AI phân tích nội dung + bản trích xuất cục bộ dự phòng
+    static-store.ts              IndexedDB cho bản tĩnh
+    static-api.ts                Cài đặt API cục bộ trong trình duyệt (bản GitHub Pages)
+    static-client.ts             Chặn fetch /api/* → static-api khi chạy tĩnh
+    paths.ts, tts-url.ts, runtime.ts  Đường dẫn query, TTS trực tiếp/qua máy chủ, cờ bản tĩnh
     quiz.ts, reviews.ts, progress.ts, profiles.ts, tts.ts, db.ts…
+android/                         Vỏ WebView Android (MainActivity.java, manifest, res, debug.keystore)
+scripts/                         build-static.mjs, serve-static.mjs, build-apk.mjs
+.github/workflows/               ci.yml, pages.yml, android.yml
 ```
 
 ## Lưu ý & giới hạn
@@ -177,6 +226,8 @@ src/
 - PDF dạng ảnh quét (không có lớp văn bản) chưa có OCR nên sẽ báo lỗi/không trích được nội dung; PDF có lớp văn bản hoạt động bình thường.
 - Với tài liệu quá ngắn hoặc chủ yếu là bảng biểu, bài giảng vẫn được tạo nhưng có thể ít ý hơn; bộ sinh ưu tiên câu văn hoàn chỉnh và bỏ các dòng rác của biểu mẫu/đề bài.
 - Bộ sinh bài giảng/câu hỏi và ý chính vẫn là cục bộ, xác định (không phải mô hình ngôn ngữ lớn) nên câu hỏi điền khuyết có thể đơn giản hơn gia sư AI; mục tiêu là bám sát tài liệu, có trang nguồn và giải thích ngay.
-- Mặc định khi chưa có khoá AI, HuscStudy dùng endpoint miễn phí không cần khoá với giới hạn tần suất thấp (khoảng một lượt mỗi 45 giây cho mỗi mạng); lượt nào bị giới hạn sẽ tự rơi về bản cục bộ. Để AI ổn định và nhanh hơn, nên đặt một trong các khoá như `GEMINI_API_KEY` (có gói miễn phí) hoặc `OPENAI_API_KEY` trong `.env.local` / biến môi trường của host.
+- Mặc định khi chưa có khoá AI, HuscStudy dùng endpoint miễn phí không cần khoá với giới hạn tần suất thấp (khoảng một lượt mỗi 45 giây cho mỗi mạng); lượt nào bị giới hạn sẽ tự rơi về bản cục bộ. Trên bản tĩnh GitHub Pages, AI keyless gọi trực tiếp từ trình duyệt nên còn phụ thuộc CORS/mạng của endpoint — fallback cục bộ luôn hoạt động. Để AI ổn định và nhanh hơn, nên chạy bản máy chủ và đặt một trong các khoá như `GEMINI_API_KEY` (có gói miễn phí) hoặc `OPENAI_API_KEY` trong `.env.local` / biến môi trường của host.
+- Bản tĩnh không có máy chủ nên dữ liệu không đồng bộ giữa các thiết bị/trình duyệt; mỗi trình duyệt/ứng dụng có hồ sơ riêng. Tệp rất lớn hoặc nhiều tài liệu sẽ dùng dung lượng lưu trữ của trình duyệt.
+- APK Android là vỏ WebView nên cần Internet để mở web GitHub Pages; dữ liệu học tập lưu trong WebView của app (xoá dữ liệu ứng dụng sẽ đặt lại).
 - Cơ sở dữ liệu JSON phù hợp cho chạy thử/dùng cá nhân trên một máy chủ; chưa dành cho nhiều máy chủ ghi đồng thời.
 - TTS mặc định cần Internet; nếu muốn chạy hoàn toàn nội bộ, cấu hình Azure hoặc dùng giọng trình duyệt dự phòng.

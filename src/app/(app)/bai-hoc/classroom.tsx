@@ -41,7 +41,9 @@ import {
   type PreferredVoice,
 } from "@/lib/client";
 import { LEVEL_COOKIE } from "@/lib/constants";
+import { docHref, lessonHref, quizHref } from "@/lib/paths";
 import { LEVEL_LABELS, PHASE_LABELS, estimateDuration } from "@/lib/speech";
+import { speechUrl } from "@/lib/tts-url";
 import type { BoardKind, LessonDetailDTO, Level, NoteDTO } from "@/lib/types";
 import { cn, formatMinutes } from "@/lib/utils";
 import { LessonPanels, type PanelTab } from "./lesson-panels";
@@ -73,7 +75,7 @@ const MemoBlackboard = memo(Blackboard);
 const MemoTeacher = memo(Teacher);
 
 function ttsUrl(text: string, voice: PreferredVoice, lang: string): string {
-  return `/api/tts?text=${encodeURIComponent(text)}&voice=${voice}&lang=${lang === "en" ? "en" : "vi"}`;
+  return speechUrl(text, voice, lang);
 }
 
 function rateLabel(r: number): string {
@@ -968,7 +970,7 @@ export function Classroom({
       {/* Đường dẫn + lối tắt kiểm tra */}
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <Link
-          href={`/tai-lieu/${lesson.documentId}`}
+          href={docHref(lesson.documentId)}
           className="inline-flex min-w-0 items-center gap-1.5 text-sm font-semibold text-ink-2 transition hover:text-brand"
         >
           <ArrowLeft className="size-4 shrink-0" aria-hidden />
@@ -983,7 +985,7 @@ export function Classroom({
           ) : null}
           {lesson.questionCount > 0 ? (
             <Link
-              href={`/bai-hoc/${lesson.id}/kiem-tra`}
+              href={quizHref(lesson.id)}
               className="inline-flex h-9 items-center gap-1.5 rounded-full border border-accent/50 bg-accent-soft px-3.5 text-xs font-semibold text-accent-ink transition hover:border-accent"
             >
               <CheckCircle2 className="size-3.5" aria-hidden />
@@ -1360,7 +1362,7 @@ export function Classroom({
               <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
                 {lesson.questionCount > 0 ? (
                   <Link
-                    href={`/bai-hoc/${lesson.id}/kiem-tra`}
+                    href={quizHref(lesson.id)}
                     className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-ink shadow-[0_12px_22px_-14px_rgba(9, 86, 158,0.9)] transition hover:bg-primary-hover"
                   >
                     {lesson.progress.quizScore !== null ? "Làm lại kiểm tra" : "Làm bài kiểm tra"}
@@ -1369,7 +1371,7 @@ export function Classroom({
                 ) : null}
                 {lesson.nextLesson ? (
                   <Link
-                    href={`/bai-hoc/${lesson.nextLesson.id}`}
+                    href={lessonHref(lesson.nextLesson.id)}
                     className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-4 text-sm font-semibold text-ink-2 transition hover:border-line-strong hover:text-ink"
                   >
                     Bài tiếp theo
@@ -1475,7 +1477,7 @@ const LessonSidebar = memo(function LessonSidebar({
             </p>
           ) : null}
           <Link
-            href={`/bai-hoc/${lesson.id}/kiem-tra`}
+            href={quizHref(lesson.id)}
             className="mt-4 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-ink transition hover:bg-primary-hover"
           >
             {best !== null ? "Làm lại bài kiểm tra" : lectureDone ? "Làm bài kiểm tra" : "Làm thử bài kiểm tra"}
@@ -1522,7 +1524,7 @@ const LessonSidebar = memo(function LessonSidebar({
         <div className="space-y-2">
           {lesson.prevLesson ? (
             <Link
-              href={`/bai-hoc/${lesson.prevLesson.id}`}
+              href={lessonHref(lesson.prevLesson.id)}
               className="group flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 transition hover:border-brand/35 hover:bg-surface-2"
             >
               <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-2 text-muted transition group-hover:text-brand">
@@ -1540,7 +1542,7 @@ const LessonSidebar = memo(function LessonSidebar({
           ) : null}
           {lesson.nextLesson ? (
             <Link
-              href={`/bai-hoc/${lesson.nextLesson.id}`}
+              href={lessonHref(lesson.nextLesson.id)}
               className="group flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 transition hover:border-brand/35 hover:bg-surface-2"
             >
               <span className="min-w-0 flex-1 text-right">

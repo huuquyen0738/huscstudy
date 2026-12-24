@@ -20,6 +20,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { UploadDialog } from "@/components/upload-dialog";
 import { apiGet, onDueRefresh, onOpenUpload } from "@/lib/client";
 import { LEARNER_TYPE_LABELS } from "@/lib/constants";
+import { docHref } from "@/lib/paths";
 import type { TodayReviewsDTO, UserPublic } from "@/lib/types";
 import { cn, initialsOf } from "@/lib/utils";
 
@@ -136,7 +137,7 @@ export function AppShell({
   const handleUploaded = useCallback(
     (docId: string) => {
       setUploadOpen(false);
-      router.push(`/tai-lieu/${docId}`);
+      router.push(docHref(docId));
       router.refresh();
     },
     [router],

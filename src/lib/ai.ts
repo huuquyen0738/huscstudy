@@ -1,3 +1,5 @@
+import { readEnv, IS_STATIC } from "./runtime";
+
 /**
  * Lớp gọi AI tuỳ chọn cho HuscStudy.
  *
@@ -54,7 +56,7 @@ interface AiGlobalStore {
 const aiStore = globalThis as unknown as AiGlobalStore;
 
 function env(name: string): string {
-  return (process.env[name] ?? "").trim();
+  return readEnv(name);
 }
 
 function joinChatEndpoint(base: string): string {
@@ -195,7 +197,9 @@ function resolveConfig(): AiConfig | null {
 
 function timeoutFromEnv(): number {
   const n = Number(env("AI_TIMEOUT_MS"));
-  return Number.isFinite(n) && n >= 5000 ? Math.min(n, 120000) : 30000;
+  if (Number.isFinite(n) && n >= 5000) return Math.min(n, 120000);
+  // Bản tĩnh gọi AI trực tiếp từ trình duyệt: chờ ngắn hơn để kịp chuyển sang trích xuất cục bộ.
+  return IS_STATIC ? 12000 : 30000;
 }
 
 /** Thời gian chờ tối đa cho một lượt gọi AI (ms). */

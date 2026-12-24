@@ -1,5 +1,7 @@
 "use client";
 
+import { ensureStaticApi } from "./static-client";
+
 export class ApiClientError extends Error {
   status: number;
   code: string;
@@ -30,6 +32,7 @@ async function parseResponse<T>(res: Response): Promise<T> {
 }
 
 export async function apiGet<T>(url: string, init?: RequestInit): Promise<T> {
+  ensureStaticApi();
   let res: Response;
   try {
     res = await fetch(url, { cache: "no-store", credentials: "same-origin", ...init });
@@ -45,6 +48,7 @@ export async function apiSend<T>(
   body?: unknown,
   init?: RequestInit,
 ): Promise<T> {
+  ensureStaticApi();
   let res: Response;
   try {
     res = await fetch(url, {

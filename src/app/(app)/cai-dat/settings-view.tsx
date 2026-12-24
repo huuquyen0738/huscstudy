@@ -44,6 +44,7 @@ import {
   STUDENT_YEARS,
 } from "@/lib/constants";
 import { readThemeChoice, saveThemeChoice, subscribeTheme, type ThemeChoice } from "@/lib/theme";
+import { speechUrl } from "@/lib/tts-url";
 import type { LearnerType, UserPublic } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -252,9 +253,7 @@ export function SettingsView({ user }: { user: UserPublic }) {
     stopPreview();
     setPreviewing(true);
     try {
-      const audio = new Audio(
-        `/api/tts?text=${encodeURIComponent(PREVIEW_TEXT)}&voice=${voice}&lang=vi`,
-      );
+      const audio = new Audio(speechUrl(PREVIEW_TEXT, voice, "vi"));
       previewRef.current = audio;
       audio.playbackRate = Math.min(2, Math.max(0.5, rate));
       audio.onended = () => {

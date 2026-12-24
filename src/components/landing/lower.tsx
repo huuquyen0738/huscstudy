@@ -7,12 +7,15 @@ import {
   Dna,
   Gauge,
   Gift,
+  Github,
   Plus,
   ShieldCheck,
+  Smartphone,
   Sparkles,
 } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { Teacher } from "@/components/teacher";
+import { APK_URL, REPO_URL } from "@/lib/site-links";
 
 /* ──────────────────────────── Thư viện mẫu ──────────────────────────── */
 
@@ -181,11 +184,19 @@ export function SampleLibrarySection() {
 const FAQS = [
   {
     q: "Vì sao HuscStudy không cần đăng nhập hay đăng ký?",
-    a: "HuscStudy tạo hồ sơ học tập ngay từ khảo sát 30 giây: họ tên, em là học sinh hay sinh viên, đang học lớp mấy hoặc năm mấy, ngành gì. Hồ sơ được lưu trên chính máy chủ của em và trình duyệt ghi nhớ giúp em — không cần email, mật khẩu hay tài khoản. Em vẫn có thể sửa thông tin hoặc làm lại khảo sát bất cứ lúc nào trong trang Cài đặt.",
+    a: "HuscStudy tạo hồ sơ học tập ngay từ khảo sát 30 giây: họ tên, em là học sinh hay sinh viên, đang học lớp mấy hoặc năm mấy, ngành gì. Hồ sơ được lưu ngay trong trình duyệt hoặc ứng dụng trên máy của em — không cần email, mật khẩu hay tài khoản. Em vẫn có thể sửa thông tin hoặc làm lại khảo sát bất cứ lúc nào trong trang Cài đặt.",
   },
   {
     q: "Tài liệu của em được xử lý và lưu ở đâu?",
-    a: "Tệp em tải lên được lưu trong thư mục data/uploads trên máy chủ HuscStudy, nội dung bài giảng, tiến độ và ghi chú nằm trong data/db.json. Việc đọc PDF, DOCX, PPTX, TXT và soạn bài giảng diễn ra cục bộ trên máy chủ. Riêng hai tính năng AI (Hỏi thầy và Phân tích nội dung) chỉ gửi những đoạn trích liên quan tới nhà cung cấp AI đã cấu hình; nếu AI tạm bận, thầy tự trả lời/phân tích cục bộ ngay trên tài liệu. Khi phát giọng đọc, câu giảng mới được gửi tới dịch vụ chuyển văn bản thành tiếng nói (và được lưu đệm lại).",
+    a: "Bản web trên GitHub Pages và app Android chạy local-first: tệp em tải lên được đọc, soạn bài giảng và lưu hoàn toàn trong trình duyệt/thiết bị của em (IndexedDB), không gửi tệp lên máy chủ nào. Hai tính năng AI (Hỏi thầy và Phân tích nội dung) sẽ thử gọi AI trực tiếp nếu mạng cho phép; khi AI bận hoặc không kết nối được, thầy tự trả lời và phân tích cục bộ ngay trên tài liệu. Khi phát giọng đọc, câu giảng được gửi tới dịch vụ Google TTS để đọc thành tiếng (hoặc Azure nếu em tự cấu hình khi chạy bản máy chủ).",
+  },
+  {
+    q: "Có app Android không, tải ở đâu?",
+    a: "Có. App HuscStudy (Android 7.0 trở lên) là vỏ WebView gọn nhẹ mở đúng bản web trên GitHub Pages, hỗ trợ chọn tệp để tải tài liệu lên, nghe thầy giảng và nút Back của điện thoại. Tệp cài đặt HuscStudy.apk được đính kèm tại mục Releases của kho mã nguồn github.com/huuquyen0738/huscstudy (hoặc bấm liên kết Tải app Android ngay trên trang chủ).",
+  },
+  {
+    q: "Mã nguồn ở đâu, em có thể tự chạy không?",
+    a: "Toàn bộ mã nguồn mở tại github.com/huuquyen0738/huscstudy. Bản web tĩnh được GitHub Actions tự build và đưa lên GitHub Pages mỗi lần cập nhật; app APK cũng được build tự động. Em có thể clone repo, chạy npm install rồi npm run dev để dùng bản máy chủ đầy đủ. Muốn AI ổn định hơn, thêm khoá như GEMINI_API_KEY hoặc OPENAI_API_KEY trong .env.local khi tự chạy.",
   },
   {
     q: "Thầy Husc nói và viết bảng đồng bộ như thế nào?",
@@ -312,7 +323,7 @@ export function FinalCta() {
 
 /* ──────────────────────────── Chân trang ──────────────────────────── */
 
-const FOOTER_COLS: { title: string; links: { label: string; href: string }[] }[] = [
+const FOOTER_COLS: { title: string; links: { label: string; href: string; icon?: typeof Smartphone }[] }[] = [
   {
     title: "Học tập",
     links: [
@@ -339,14 +350,21 @@ const FOOTER_COLS: { title: string; links: { label: string; href: string }[] }[]
       { label: "Câu hỏi thường gặp", href: "/#faq" },
     ],
   },
+  {
+    title: "Tải về & mã nguồn",
+    links: [
+      { label: "Tải app Android (APK)", href: APK_URL, icon: Smartphone },
+      { label: "Mã nguồn GitHub", href: REPO_URL, icon: Github },
+    ],
+  },
 ];
 
 export function LandingFooter() {
   return (
     <footer className="border-t border-line bg-surface/60">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
-          <div>
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1.15fr]">
+          <div className="md:col-span-2 lg:col-span-1">
             <Logo />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink-2">
               Gia sư tài liệu thông minh cho học sinh và sinh viên Việt Nam. Tải tài liệu lên —
@@ -364,16 +382,31 @@ export function LandingFooter() {
             <div key={col.title}>
               <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-muted">{col.title}</h3>
               <ul className="mt-4 space-y-2.5">
-                {col.links.map((link) => (
-                  <li key={link.label}>
-                    <Link
-                      href={link.href}
-                      className="text-sm text-ink-2 transition hover:text-brand"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
+                {col.links.map((link) => {
+                  const Icon = link.icon;
+                  const external = /^https?:\/\//.test(link.href);
+                  const className =
+                    "inline-flex items-start gap-1.5 text-left text-sm text-ink-2 transition hover:text-brand";
+                  return (
+                    <li key={link.label}>
+                      {external ? (
+                        <a
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={className}
+                        >
+                          {Icon ? <Icon className="mt-0.5 size-3.5 shrink-0" aria-hidden /> : null}
+                          {link.label}
+                        </a>
+                      ) : (
+                        <Link href={link.href} className={className}>
+                          {link.label}
+                        </Link>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           ))}

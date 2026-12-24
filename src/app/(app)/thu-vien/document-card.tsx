@@ -14,6 +14,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { DocCover } from "@/components/doc-cover";
+import { docHref, lessonHref } from "@/lib/paths";
 import type { DocumentSummaryDTO } from "@/lib/types";
 import { cn, formatMinutes, formatRelativeDate, pct } from "@/lib/utils";
 
@@ -34,7 +35,7 @@ export function DocumentCard({
   onDelete: () => void;
   onRetry: () => void;
 }) {
-  const href = `/tai-lieu/${doc.id}`;
+  const href = docHref(doc.id);
   const percent = doc.lessonCount > 0 ? pct(doc.completedCount, doc.lessonCount) : 0;
   const allDone = doc.status === "ready" && doc.lessonCount > 0 && doc.completedCount >= doc.lessonCount;
 
@@ -240,7 +241,7 @@ export function DocumentCard({
               </Link>
               {doc.nextLessonId ? (
                 <Link
-                  href={`/bai-hoc/${doc.nextLessonId}`}
+                  href={lessonHref(doc.nextLessonId)}
                   className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-primary px-3.5 text-sm font-semibold text-primary-ink shadow-[0_12px_22px_-14px_rgba(9, 86, 158,0.9)] transition hover:bg-primary-hover"
                 >
                   {doc.completedCount === 0 ? (

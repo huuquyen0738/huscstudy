@@ -35,6 +35,7 @@ import { Modal } from "@/components/modal";
 import { useToast } from "@/components/toast";
 import { emptyDocumentBrief } from "@/lib/brief";
 import { apiGet, apiSend, errorMessage, requestDueRefresh } from "@/lib/client";
+import { lessonHref, quizHref } from "@/lib/paths";
 import type {
   DocumentAnalysisDTO,
   DocumentBriefDTO,
@@ -211,7 +212,7 @@ export function DocumentView({ initialDetail }: { initialDetail: DocumentDetailD
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                 {nextLesson ? (
                   <Link
-                    href={`/bai-hoc/${nextLesson.id}`}
+                    href={lessonHref(nextLesson.id)}
                     className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-primary px-6 text-sm font-semibold text-primary-ink shadow-[0_16px_30px_-18px_rgba(9, 86, 158,0.9)] transition hover:bg-primary-hover active:scale-[0.99]"
                   >
                     {doc.completedCount === 0 ? (
@@ -228,7 +229,7 @@ export function DocumentView({ initialDetail }: { initialDetail: DocumentDetailD
                   </Link>
                 ) : (
                   <Link
-                    href={`/bai-hoc/${detail.lessons[0]?.id ?? ""}`}
+                    href={detail.lessons[0] ? lessonHref(detail.lessons[0].id) : "/thu-vien"}
                     className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-primary px-6 text-sm font-semibold text-primary-ink shadow-[0_16px_30px_-18px_rgba(9, 86, 158,0.9)] transition hover:bg-primary-hover"
                   >
                     <RotateCcw className="size-4" aria-hidden />
@@ -1172,7 +1173,7 @@ function LessonRow({
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <Link
-            href={`/bai-hoc/${lesson.id}`}
+            href={lessonHref(lesson.id)}
             className={cn(
               "inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-sm font-semibold transition active:scale-[0.99]",
               done
@@ -1198,7 +1199,7 @@ function LessonRow({
             )}
           </Link>
           <Link
-            href={`/bai-hoc/${lesson.id}/kiem-tra`}
+            href={quizHref(lesson.id)}
             className={cn(
               "inline-flex h-10 items-center gap-1.5 rounded-xl border px-4 text-sm font-semibold transition",
               done

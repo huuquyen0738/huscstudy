@@ -23,3 +23,10 @@ npm-debug.log*
 
 # typescript
 *.tsbuildinfo
+
+# tạm cất API routes khi build bản tĩnh
+/.api-backup/
+
+# build APK
+/android/build/
+/android/keystore/

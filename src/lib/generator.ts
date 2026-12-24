@@ -1,4 +1,5 @@
 import type { ExtractedPage } from "./extract";
+import { readEnv } from "./runtime";
 import type {
   BoardNote,
   Language,
@@ -565,7 +566,7 @@ function finalizeChunks(
   }
 
   // Giới hạn số bài tối đa bằng cách gộp các bài nhỏ nhất liền kề.
-  const maxLessons = Number(process.env.MAX_LESSONS_PER_DOC ?? 12);
+  const maxLessons = Number(readEnv("MAX_LESSONS_PER_DOC") || 12);
   while (rawChunks.length > maxLessons) {
     let bestIdx = 0;
     let bestSum = Infinity;
@@ -604,7 +605,7 @@ export function splitIntoSections(pages: ExtractedPage[], docTitle: string): Les
   const fullText = blocksToText(blocks);
   const totalWords = wordCount(fullText);
   const lang = /[ăâđêôơư]/i.test(fullText) ? "vi" : "vi";
-  const maxLessons = Math.max(1, Number(process.env.MAX_LESSONS_PER_DOC ?? 12));
+  const maxLessons = Math.max(1, Number(readEnv("MAX_LESSONS_PER_DOC") || 12));
   const desiredFromWords = Math.max(1, Math.round(totalWords / 470));
   const primaryLevel = choosePrimaryHeadingLevel(blocks, desiredFromWords);
   const sections = buildSections(blocks, docTitle, primaryLevel);
