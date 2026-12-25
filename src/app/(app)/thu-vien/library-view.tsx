@@ -228,7 +228,7 @@ export function LibraryView({
     <div className="space-y-6">
       {/* Lời chào vừa hoàn tất khảo sát */}
       {showWelcome ? (
-        <div className="anim-fade-up relative overflow-hidden rounded-[26px] border border-brand/25 bg-brand-soft px-5 py-4 sm:px-6">
+        <div className="glass-card glass-tone-mint anim-fade-up relative overflow-hidden rounded-[26px] px-5 py-4 sm:px-6">
           <div className="flex items-start gap-3.5">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-ink">
               <GraduationCap className="size-5" aria-hidden />
@@ -336,7 +336,7 @@ export function LibraryView({
         ].map((stat) => (
           <div
             key={stat.label}
-            className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3.5"
+            className="glass-chip flex items-center gap-3 rounded-2xl border border-line bg-surface/75 px-4 py-3.5"
           >
             <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", stat.tone)}>
               <stat.icon className={cn("size-5", stat.spin && "animate-spin")} aria-hidden />
@@ -406,7 +406,7 @@ export function LibraryView({
       {docs.length === 0 ? (
         <EmptyLibrary />
       ) : visible.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-[26px] border border-dashed border-line-strong bg-surface/60 px-6 py-14 text-center">
+        <div className="glass-chip flex flex-col items-center justify-center rounded-[26px] border border-dashed border-line-strong bg-surface/60 px-6 py-14 text-center">
           <span className="flex size-14 items-center justify-center rounded-2xl bg-surface-2 text-muted">
             <Search className="size-6" aria-hidden />
           </span>

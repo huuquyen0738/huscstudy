@@ -172,7 +172,7 @@ export function SurveyForm() {
           <form
             onSubmit={handleSubmit}
             noValidate
-            className="rounded-[28px] border border-line bg-surface p-5 shadow-[0_24px_60px_-36px_rgb(var(--shadow)/0.45)] sm:p-8"
+            className="glass-card rounded-[28px] p-5 sm:p-8"
           >
             <div className="flex items-center justify-between gap-3">
               <div>

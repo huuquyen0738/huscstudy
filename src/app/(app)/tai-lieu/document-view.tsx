@@ -172,7 +172,7 @@ export function DocumentView({ initialDetail }: { initialDetail: DocumentDetailD
       </div>
 
       {/* Thẻ đầu tài liệu */}
-      <section className="overflow-hidden rounded-[28px] border border-line bg-surface shadow-[0_22px_54px_-40px_rgb(var(--shadow)/0.45)]">
+      <section className="glass-card overflow-hidden rounded-[28px]">
         <div className="grid md:grid-cols-[260px_1fr]">
           <DocCover
             coverIndex={doc.coverIndex}
@@ -378,7 +378,7 @@ export function DocumentView({ initialDetail }: { initialDetail: DocumentDetailD
           </section>
 
           <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start">
-            <div className="rounded-[24px] border border-line bg-surface p-5">
+            <div className="glass-card rounded-[24px] p-5">
               <h3 className="font-serif text-lg font-semibold text-ink">Tổng quan khóa học</h3>
               <dl className="mt-4 space-y-3 text-sm">
                 {[
@@ -398,7 +398,7 @@ export function DocumentView({ initialDetail }: { initialDetail: DocumentDetailD
               </dl>
             </div>
 
-            <div className="rounded-[24px] border border-line bg-surface p-5">
+            <div className="glass-card rounded-[24px] p-5">
               <h3 className="flex items-center gap-2 font-serif text-lg font-semibold text-ink">
                 <Sparkles className="size-4.5 text-accent-hover" aria-hidden />
                 Cách thầy soạn bài
@@ -693,7 +693,7 @@ function AnalysisCard({
   return (
     <section
       aria-label="AI phân tích nội dung tài liệu"
-      className="anim-fade-up overflow-hidden rounded-[28px] border border-line bg-surface p-5 shadow-[0_22px_54px_-42px_rgb(var(--shadow)/0.45)] sm:p-6"
+      className="glass-card anim-fade-up overflow-hidden rounded-[28px] p-5 sm:p-6"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-3.5">
@@ -955,7 +955,7 @@ function ProcessingPanel({
   }, []);
 
   return (
-    <section className="overflow-hidden rounded-[28px] border border-line bg-surface p-5 sm:p-7">
+    <section className="glass-card overflow-hidden rounded-[28px] p-5 sm:p-7">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3.5">
           <span className="relative flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand">

@@ -42,7 +42,7 @@ export function DocumentCard({
   return (
     <article
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-[26px] border border-line bg-surface shadow-[0_16px_36px_-30px_rgb(var(--shadow)/0.45)] transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/25 hover:shadow-[0_26px_46px_-30px_rgb(var(--shadow)/0.5)]",
+        "glass-card group relative flex flex-col overflow-hidden rounded-[26px] transition-all duration-300 hover:-translate-y-0.5",
         menuOpen && "z-30",
       )}
     >

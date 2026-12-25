@@ -34,6 +34,9 @@ export const metadata: Metadata = {
   description:
     "Tải lên một tài liệu PDF, DOCX, PPTX hay TXT — HuscStudy biến nó thành bài giảng dễ hiểu có thầy vừa nói vừa viết bảng, câu hỏi kiểm tra và lịch ôn tập. Không cần đăng ký, chỉ 30 giây khảo sát.",
   applicationName: "HuscStudy",
+  // Không gửi Referer khi lấy giọng đọc / tài nguyên ngoài: Google TTS công khai
+  // từ chối (404) nếu nhận Referer của trang GitHub Pages.
+  referrer: "no-referrer",
   keywords: [
     "HuscStudy",
     "gia sư tài liệu",
@@ -47,7 +50,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#edf6fd" },
+    { media: "(prefers-color-scheme: light)", color: "#f4faff" },
     { media: "(prefers-color-scheme: dark)", color: "#071522" },
   ],
 };

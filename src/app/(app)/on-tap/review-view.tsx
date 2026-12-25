@@ -242,7 +242,7 @@ export function ReviewView({ initialData }: { initialData: TodayReviewsDTO }) {
         <ReviewHeader />
         {scheduleStrip}
 
-        <section className="relative overflow-hidden rounded-[28px] border border-dashed border-line-strong bg-surface/70 px-6 py-12 text-center sm:py-14">
+        <section className="glass-chip relative overflow-hidden rounded-[28px] border border-dashed border-line-strong bg-surface/70 px-6 py-12 text-center sm:py-14">
           <div
             className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-success/10 blur-3xl"
             aria-hidden
@@ -312,7 +312,7 @@ export function ReviewView({ initialData }: { initialData: TodayReviewsDTO }) {
     return (
       <div className="mx-auto max-w-2xl space-y-4">
         <ReviewHeader />
-        <section className="anim-pop-in overflow-hidden rounded-[28px] border border-line bg-surface shadow-[0_24px_60px_-40px_rgb(var(--shadow)/0.5)]">
+        <section className="anim-pop-in glass-card overflow-hidden rounded-[28px]">
           <div className="relative px-6 pb-7 pt-8 text-center sm:px-9">
             <div
               className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-success/15 to-transparent"
@@ -429,7 +429,7 @@ export function ReviewView({ initialData }: { initialData: TodayReviewsDTO }) {
       {/* Thẻ câu hỏi ôn tập */}
       <section
         ref={cardRef}
-        className="scroll-mt-6 overflow-hidden rounded-[28px] border border-line bg-surface shadow-[0_24px_60px_-40px_rgb(var(--shadow)/0.5)]"
+        className="glass-card scroll-mt-6 overflow-hidden rounded-[28px]"
         aria-label={`Câu ôn tập ${index + 1}`}
       >
         <div className="border-b border-line bg-surface-2/50 px-5 py-3.5 sm:px-7">

@@ -13,7 +13,7 @@ export default function NotFound() {
       </header>
 
       <main className="mx-auto flex w-full max-w-4xl flex-1 items-center px-4 pb-16 pt-4 sm:px-6">
-        <div className="relative w-full overflow-hidden rounded-[32px] border border-line bg-surface shadow-[0_30px_70px_-40px_rgb(var(--shadow)/0.5)]">
+        <div className="glass-card relative w-full overflow-hidden rounded-[32px]">
           <div
             className="pointer-events-none absolute inset-0 opacity-60"
             style={{

@@ -232,10 +232,8 @@ export function ProgressView({
 
         <section
           className={cn(
-            "flex flex-col rounded-[28px] border p-5 sm:p-6",
-            stats.dueReviews > 0
-              ? "border-accent/45 bg-accent-soft/70"
-              : "border-line bg-surface",
+            "glass-card flex flex-col rounded-[28px] p-5 sm:p-6",
+            stats.dueReviews > 0 && "glass-tone-cream",
           )}
         >
           <div className="flex items-start justify-between gap-3">
@@ -332,7 +330,7 @@ export function ProgressView({
             {statCards.map((card) => (
               <div
                 key={card.label}
-                className="rounded-[24px] border border-line bg-surface p-4.5 sm:p-5"
+                className="glass-card rounded-[24px] p-4.5 sm:p-5"
               >
                 <div className="flex items-start justify-between gap-3">
                   <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
@@ -357,7 +355,7 @@ export function ProgressView({
 
           <div className="grid gap-4 xl:grid-cols-[1.1fr_0.9fr]">
             {/* ───────── Biểu đồ 7 ngày ───────── */}
-            <section className="rounded-[28px] border border-line bg-surface p-5 sm:p-6">
+            <section className="glass-card rounded-[28px] p-5 sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="flex items-center gap-2 font-serif text-xl font-semibold text-ink">
@@ -449,7 +447,7 @@ export function ProgressView({
             </section>
 
             {/* ───────── Hoạt động gần đây ───────── */}
-            <section className="rounded-[28px] border border-line bg-surface p-5 sm:p-6">
+            <section className="glass-card rounded-[28px] p-5 sm:p-6">
               <h2 className="flex items-center gap-2 font-serif text-xl font-semibold text-ink">
                 <History className="size-5 text-brand" aria-hidden />
                 Hoạt động gần đây
@@ -509,7 +507,7 @@ export function ProgressView({
 
           {/* ───────── Tiến độ từng tài liệu ───────── */}
           {stats.subjects.length > 0 ? (
-            <section className="rounded-[28px] border border-line bg-surface p-5 sm:p-6">
+            <section className="glass-card rounded-[28px] p-5 sm:p-6">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <h2 className="flex items-center gap-2 font-serif text-xl font-semibold text-ink">

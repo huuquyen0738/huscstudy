@@ -94,7 +94,7 @@ export const LessonPanels = memo(function LessonPanels({
   return (
     <section
       id="lesson-panels"
-      className="overflow-hidden rounded-[26px] border border-line bg-surface shadow-[0_18px_44px_-36px_rgb(var(--shadow)/0.45)]"
+      className="glass-card overflow-hidden rounded-[26px]"
     >
       {/* Thanh tab */}
       <div className="flex items-center gap-1 border-b border-line bg-surface-2/60 px-2 pt-2">

@@ -334,7 +334,7 @@ export function SettingsView({ user }: { user: UserPublic }) {
       </header>
 
       {/* ───────── Tóm tắt hồ sơ ───────── */}
-      <section className="flex flex-col gap-4 rounded-[24px] border border-line bg-surface p-4.5 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+      <section className="glass-card flex flex-col gap-4 rounded-[24px] p-4.5 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div className="flex min-w-0 items-center gap-3.5">
           <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent-soft font-serif text-base font-bold text-accent-ink">
             {learnerType === "student" ? (
@@ -366,7 +366,7 @@ export function SettingsView({ user }: { user: UserPublic }) {
       <form
         onSubmit={handleSaveProfile}
         noValidate
-        className="rounded-[28px] border border-line bg-surface p-5 shadow-[0_24px_60px_-46px_rgb(var(--shadow)/0.5)] sm:p-7"
+        className="glass-card rounded-[28px] p-5 sm:p-7"
       >
         <div className="flex items-start gap-3.5">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand">
@@ -597,7 +597,7 @@ export function SettingsView({ user }: { user: UserPublic }) {
       </form>
 
       {/* ───────── 2. Giọng đọc & âm thanh ───────── */}
-      <section className="rounded-[28px] border border-line bg-surface p-5 shadow-[0_24px_60px_-46px_rgb(var(--shadow)/0.5)] sm:p-7">
+      <section className="glass-card rounded-[28px] p-5 sm:p-7">
         <div className="flex items-start gap-3.5">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand">
             <Volume2 className="size-5" aria-hidden />
@@ -692,7 +692,7 @@ export function SettingsView({ user }: { user: UserPublic }) {
             </p>
 
             {/* Xem trước nhân vật sẽ dạy */}
-            <div className="mt-4 flex items-center gap-3 overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-brand-soft/80 to-surface-2 p-3">
+            <div className="glass-chip mt-4 flex items-center gap-3 overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-brand-soft/80 to-surface-2 p-3">
               <div className="wall-surface flex h-[132px] w-[104px] shrink-0 items-end justify-center overflow-hidden rounded-xl border border-line/70 pt-2">
                 <Teacher
                   key={teacherVariant}
@@ -765,7 +765,7 @@ export function SettingsView({ user }: { user: UserPublic }) {
       </section>
 
       {/* ───────── 3. Giao diện ───────── */}
-      <section className="rounded-[28px] border border-line bg-surface p-5 shadow-[0_24px_60px_-46px_rgb(var(--shadow)/0.5)] sm:p-7">
+      <section className="glass-card rounded-[28px] p-5 sm:p-7">
         <div className="flex items-start gap-3.5">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent-ink">
             <Palette className="size-5" aria-hidden />
@@ -824,7 +824,7 @@ export function SettingsView({ user }: { user: UserPublic }) {
       </section>
 
       {/* ───────── 4. Về tài khoản & dữ liệu ───────── */}
-      <section className="rounded-[28px] border border-line bg-surface p-5 shadow-[0_24px_60px_-46px_rgb(var(--shadow)/0.5)] sm:p-7">
+      <section className="glass-card rounded-[28px] p-5 sm:p-7">
         <div className="flex items-start gap-3.5">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-success-soft text-success">
             <ShieldCheck className="size-5" aria-hidden />

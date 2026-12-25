@@ -21,7 +21,7 @@ import { APK_URL, REPO_URL } from "@/lib/site-links";
 
 export function SampleLibrarySection() {
   return (
-    <section id="thu-vien-mau" className="relative scroll-mt-24 border-y border-line bg-surface/50 py-20 sm:py-24">
+    <section id="thu-vien-mau" className="relative scroll-mt-24 border-y border-line/70 bg-surface/25 py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <div className="max-w-2xl">
@@ -51,7 +51,7 @@ export function SampleLibrarySection() {
           {/* Tài liệu mẫu 1 */}
           <Link
             href="/thu-vien"
-            className="group flex flex-col overflow-hidden rounded-[28px] border border-line bg-surface shadow-[0_22px_48px_-34px_rgb(var(--shadow)/0.45)] transition-all duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-[0_32px_60px_-34px_rgb(var(--shadow)/0.5)]"
+            className="glass-card group flex flex-col overflow-hidden rounded-[28px] transition-all duration-300 hover:-translate-y-1"
           >
             <div className="relative h-56 overflow-hidden bg-gradient-to-br from-[#0b3f6b] via-[#0e5a94] to-[#2b8fd0] p-6 text-[#f6fbff] sm:p-7">
               <svg className="pointer-events-none absolute -right-10 -top-12 size-56 text-white/10" viewBox="0 0 200 200" fill="none" aria-hidden>
@@ -113,7 +113,7 @@ export function SampleLibrarySection() {
           {/* Tài liệu mẫu 2 */}
           <Link
             href="/thu-vien"
-            className="group flex flex-col overflow-hidden rounded-[28px] border border-line bg-surface shadow-[0_22px_48px_-34px_rgb(var(--shadow)/0.45)] transition-all duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-[0_32px_60px_-34px_rgb(var(--shadow)/0.5)]"
+            className="glass-card group flex flex-col overflow-hidden rounded-[28px] transition-all duration-300 hover:-translate-y-1"
           >
             <div className="relative h-56 overflow-hidden bg-gradient-to-br from-[#713815] via-[#a86222] to-[#dda03c] p-6 text-[#fffaf0] sm:p-7">
               <svg className="pointer-events-none absolute -bottom-16 -right-14 size-64 text-white/10" viewBox="0 0 200 200" fill="none" aria-hidden>
@@ -243,7 +243,7 @@ export function FaqSection() {
           {FAQS.map((item) => (
             <details
               key={item.q}
-              className="group rounded-2xl border border-line bg-surface px-5 py-4 transition-colors open:border-brand/30 open:bg-surface sm:px-6 sm:py-5"
+              className="glass-card group rounded-2xl px-5 py-4 sm:px-6 sm:py-5"
             >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-left text-[0.98rem] font-semibold leading-snug text-ink [&::-webkit-details-marker]:hidden">
                 {item.q}
@@ -361,7 +361,7 @@ const FOOTER_COLS: { title: string; links: { label: string; href: string; icon?:
 
 export function LandingFooter() {
   return (
-    <footer className="border-t border-line bg-surface/60">
+    <footer className="glass-surface border-t border-line/70">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1.15fr]">
           <div className="md:col-span-2 lg:col-span-1">

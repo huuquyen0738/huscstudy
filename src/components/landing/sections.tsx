@@ -30,7 +30,7 @@ export function TrustStrip() {
     { big: "0", unit: "tài khoản", text: "Khảo sát 30 giây là vào lớp", icon: ShieldCheck },
   ];
   return (
-    <section className="border-y border-line bg-surface/60" aria-label="HuscStudy làm được gì">
+    <section className="glass-surface border-y border-line/70" aria-label="HuscStudy làm được gì">
       <div className="mx-auto grid max-w-7xl grid-cols-2 divide-line lg:grid-cols-4 lg:divide-x">
         {items.map((item) => (
           <div
@@ -151,7 +151,7 @@ export function HowItWorks() {
           {steps.map((step, i) => (
             <article
               key={step.n}
-              className="group relative flex flex-col overflow-hidden rounded-[26px] border border-line bg-surface p-6 shadow-[0_18px_40px_-32px_rgb(var(--shadow)/0.4)] transition-all duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-[0_28px_50px_-30px_rgb(var(--shadow)/0.45)] sm:p-7"
+              className="glass-card group relative flex flex-col overflow-hidden rounded-[26px] p-6 transition-all duration-300 hover:-translate-y-1 sm:p-7"
             >
               <div className="flex items-center justify-between">
                 <span className={`flex size-12 items-center justify-center rounded-2xl ${step.tone}`}>
@@ -266,8 +266,8 @@ function FeatureCard({
 }) {
   return (
     <article
-      className={`group relative flex flex-col overflow-hidden rounded-[26px] border border-line p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-[0_24px_46px_-34px_rgb(var(--shadow)/0.45)] ${
-        tone === "mint" ? "bg-brand-soft" : tone === "cream" ? "bg-accent-soft" : "bg-surface"
+      className={`glass-card group relative flex flex-col overflow-hidden rounded-[26px] p-6 transition-all duration-300 hover:-translate-y-0.5 ${
+        tone === "mint" ? "glass-tone-mint" : tone === "cream" ? "glass-tone-cream" : ""
       } ${className ?? ""}`}
     >
       <div className="flex items-center gap-3">

@@ -43,7 +43,7 @@ import {
 import { LEVEL_COOKIE } from "@/lib/constants";
 import { docHref, lessonHref, quizHref } from "@/lib/paths";
 import { LEVEL_LABELS, PHASE_LABELS, estimateDuration } from "@/lib/speech";
-import { speechUrl } from "@/lib/tts-url";
+import { speechUrls } from "@/lib/tts-url";
 import type { BoardKind, LessonDetailDTO, Level, NoteDTO } from "@/lib/types";
 import { cn, formatMinutes } from "@/lib/utils";
 import { LessonPanels, type PanelTab } from "./lesson-panels";
@@ -74,8 +74,8 @@ const GESTURE_BY_KIND: Record<BoardKind, TeacherGesture> = {
 const MemoBlackboard = memo(Blackboard);
 const MemoTeacher = memo(Teacher);
 
-function ttsUrl(text: string, voice: PreferredVoice, lang: string): string {
-  return speechUrl(text, voice, lang);
+function ttsUrls(text: string, voice: PreferredVoice, lang: string): string[] {
+  return speechUrls(text, voice, lang);
 }
 
 function rateLabel(r: number): string {
@@ -166,6 +166,9 @@ export function Classroom({
   const reportOpenRef = useRef(false);
   const startSentenceRef = useRef<(index: number) => void>(() => {});
   const finishRef = useRef<() => void>(() => {});
+  // Danh sách đoạn audio của câu hiện tại (bản tĩnh chia câu dài thành nhiều đoạn ≤ 180 ký tự).
+  const chunkUrlsRef = useRef<string[]>([]);
+  const chunkIdxRef = useRef(0);
 
   /* ─────────────────────────── Đồng bộ ref ─────────────────────────── */
 
@@ -404,7 +407,9 @@ export function Classroom({
       if (audio && engineModeRef.current === "audio") {
         const d = audio.duration;
         if (Number.isFinite(d) && d > 0) {
-          const pr = Math.max(0, Math.min(1, audio.currentTime / d));
+          const chunks = Math.max(1, chunkUrlsRef.current.length);
+          const chunk = Math.min(chunkIdxRef.current, chunks - 1);
+          const pr = Math.max(0, Math.min(1, (chunk + audio.currentTime / d) / chunks));
           if (now - lastUiTickRef.current >= 50 || pr >= 1) {
             lastUiTickRef.current = now;
             progressRef.current = pr;
@@ -448,13 +453,58 @@ export function Classroom({
       return;
     }
     try {
-      const pre = new Audio(ttsUrl(next.text, voiceChoice, lang));
+      const firstUrl = ttsUrls(next.text, voiceChoice, lang)[0];
+      if (!firstUrl) {
+        preloadRef.current = null;
+        return;
+      }
+      const pre = new Audio(firstUrl);
       pre.preload = "auto";
       preloadRef.current = pre;
     } catch {
       /* trình duyệt không cho tạo Audio */
     }
   }, []);
+
+  /** Phát đoạn audio hiện tại của câu (chunkIdxRef) và chuyển dự phòng nếu lỗi. */
+  const playCurrentChunk = useCallback(
+    (index: number, token: number) => {
+      if (token !== tokenRef.current || !playingRef.current || idxRef.current !== index) return;
+      const audio = audioRef.current;
+      const chunkAt = chunkIdxRef.current;
+      const url = chunkUrlsRef.current[chunkAt];
+      if (!audio || !url) {
+        startFallback(index, token);
+        return;
+      }
+      try {
+        audio.pause();
+        audio.src = url;
+        audio.defaultPlaybackRate = rateRef.current;
+        audio.playbackRate = rateRef.current;
+        try {
+          audio.currentTime = 0;
+        } catch {
+          /* bỏ qua */
+        }
+        const p = audio.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => {
+            if (
+              token === tokenRef.current &&
+              idxRef.current === index &&
+              chunkIdxRef.current === chunkAt
+            ) {
+              startFallback(index, token);
+            }
+          });
+        }
+      } catch {
+        startFallback(index, token);
+      }
+    },
+    [startFallback],
+  );
 
   const startSentence = useCallback(
     (index: number) => {
@@ -479,43 +529,27 @@ export function Classroom({
 
       const voiceChoice = voiceRef.current;
       const lang = langRef.current;
-      const currentRate = rateRef.current;
+      const urls = ttsUrls(s.text, voiceChoice, lang);
+      chunkUrlsRef.current = urls;
+      chunkIdxRef.current = 0;
       prefetchNext(index, voiceChoice, lang);
 
-      // Nếu máy chủ giọng đọc treo quá lâu → chuyển sang giọng trình duyệt / phụ đề.
+      // Nếu giọng đọc treo quá lâu → chuyển sang giọng trình duyệt / phụ đề.
       watchdogRef.current = setTimeout(() => {
         if (
           token === tokenRef.current &&
           idxRef.current === index &&
-          engineModeRef.current === "loading"
+          (engineModeRef.current === "loading" || engineModeRef.current === "audio")
         ) {
           startFallback(index, token);
         }
       }, 14000);
 
-      const audio = audioRef.current;
-      if (!audio) {
+      if (urls.length === 0) {
         startFallback(index, token);
         return;
       }
-      try {
-        audio.pause();
-        audio.src = ttsUrl(s.text, voiceChoice, lang);
-        audio.defaultPlaybackRate = currentRate;
-        audio.playbackRate = currentRate;
-        try {
-          audio.currentTime = 0;
-        } catch {
-          /* bỏ qua */
-        }
-        const p = audio.play();
-        if (p && typeof p.catch === "function") {
-          p.catch(() => startFallback(index, token));
-        }
-      } catch {
-        startFallback(index, token);
-        return;
-      }
+      playCurrentChunk(index, token);
       startAudioLoop(token);
     },
     [
@@ -524,6 +558,7 @@ export function Classroom({
       clearRaf,
       clearWatchdog,
       persistIndex,
+      playCurrentChunk,
       prefetchNext,
       setEngineMode,
       startAudioLoop,
@@ -551,11 +586,33 @@ export function Classroom({
   const handleAudioEnded = useCallback(() => {
     if (!playingRef.current) return;
     const mode = engineModeRef.current;
-    if (mode === "audio" || mode === "loading") finishRef.current();
-  }, []);
+    if (mode !== "audio" && mode !== "loading") return;
+    // Bản tĩnh chia câu dài thành nhiều đoạn → phát nối tiếp đoạn kế tiếp của cùng câu.
+    if (chunkIdxRef.current + 1 < chunkUrlsRef.current.length) {
+      chunkIdxRef.current += 1;
+      const token = tokenRef.current;
+      const index = idxRef.current;
+      clearWatchdog();
+      watchdogRef.current = setTimeout(() => {
+        if (
+          token === tokenRef.current &&
+          idxRef.current === index &&
+          (engineModeRef.current === "loading" || engineModeRef.current === "audio")
+        ) {
+          startFallback(index, token);
+        }
+      }, 14000);
+      playCurrentChunk(index, token);
+      return;
+    }
+    finishRef.current();
+  }, [clearWatchdog, playCurrentChunk, startFallback]);
 
   const handleAudioError = useCallback(() => {
     if (!playingRef.current) return;
+    const audio = audioRef.current;
+    // Bỏ qua lỗi do chính mình đổi nguồn audio (abort) khi chuyển câu / chuyển đoạn.
+    if (audio?.error?.code === 1) return;
     const mode = engineModeRef.current;
     if (mode === "loading" || mode === "audio") {
       startFallback(idxRef.current, tokenRef.current);
@@ -1038,7 +1095,7 @@ export function Classroom({
             Mức độ bài giảng
           </span>
           <div
-            className="mt-1.5 inline-flex rounded-2xl border border-line bg-surface p-1"
+            className="glass-chip mt-1.5 inline-flex rounded-2xl border border-line bg-surface/80 p-1"
             role="group"
             aria-label="Chọn mức độ bài giảng"
           >
@@ -1435,7 +1492,7 @@ const LessonSidebar = memo(function LessonSidebar({
   return (
     <aside className="space-y-4 xl:sticky xl:top-6 xl:self-start">
       {lesson.keyPoints.length > 0 ? (
-        <div className="rounded-[24px] border border-line bg-surface p-5">
+        <div className="glass-card rounded-[24px] p-5">
           <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-brand">
             <Sparkles className="size-3.5" aria-hidden />
             Ghi nhớ nhanh
@@ -1457,7 +1514,7 @@ const LessonSidebar = memo(function LessonSidebar({
       ) : null}
 
       {lesson.questionCount > 0 ? (
-        <div className="rounded-[24px] border border-line bg-surface p-5">
+        <div className="glass-card rounded-[24px] p-5">
           <h2 className="flex items-center gap-2 font-serif text-lg font-semibold text-ink">
             <CheckCircle2 className="size-4.5 text-accent-hover" aria-hidden />
             Kiểm tra cuối bài
@@ -1489,7 +1546,7 @@ const LessonSidebar = memo(function LessonSidebar({
         </div>
       ) : null}
 
-      <div className="rounded-[24px] border border-line bg-surface p-5">
+      <div className="glass-card rounded-[24px] p-5">
         <h2 className="font-serif text-lg font-semibold text-ink">Thông tin bài giảng</h2>
         <dl className="mt-3.5 space-y-2.5 text-[13px]">
           <div className="flex items-center justify-between gap-3">

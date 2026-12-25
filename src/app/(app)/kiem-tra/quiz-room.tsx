@@ -150,7 +150,7 @@ export function QuizRoom({ initialQuiz }: { initialQuiz: QuizPayload }) {
   if (total === 0) {
     return (
       <div className="mx-auto max-w-xl">
-        <div className="rounded-[28px] border border-line bg-surface px-6 py-12 text-center">
+        <div className="glass-card rounded-[28px] px-6 py-12 text-center">
           <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-surface-2 text-muted">
             <BookOpen className="size-6" aria-hidden />
           </span>
@@ -203,7 +203,7 @@ export function QuizRoom({ initialQuiz }: { initialQuiz: QuizPayload }) {
           Về bài giảng
         </Link>
 
-        <section className="anim-pop-in overflow-hidden rounded-[28px] border border-line bg-surface shadow-[0_24px_60px_-40px_rgb(var(--shadow)/0.5)]">
+        <section className="anim-pop-in glass-card overflow-hidden rounded-[28px]">
           <div className="relative px-6 pb-7 pt-8 text-center sm:px-9">
             <div
               className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-accent/15 to-transparent"
@@ -447,7 +447,7 @@ export function QuizRoom({ initialQuiz }: { initialQuiz: QuizPayload }) {
       {/* Thẻ câu hỏi */}
       <section
         ref={questionCardRef}
-        className="overflow-hidden rounded-[28px] border border-line bg-surface shadow-[0_24px_60px_-40px_rgb(var(--shadow)/0.5)] scroll-mt-6"
+        className="glass-card overflow-hidden rounded-[28px] scroll-mt-6"
         aria-label={`Câu hỏi ${index + 1}`}
       >
         <div className="p-5 sm:p-7">
