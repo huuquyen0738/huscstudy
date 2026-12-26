@@ -18,17 +18,17 @@ const FEATURES = [
   {
     icon: BookOpen,
     title: "Lộ trình 5 bước",
-    text: "Mở đầu, giảng giải, ví dụ, câu hỏi rồi tóm tắt — luôn bám tài liệu.",
+    text: "Bám tài liệu, trích rõ số trang.",
   },
   {
     icon: MessageCircleQuestion,
-    title: "Hỏi đáp & phân tích AI",
-    text: "Trả lời bám sát tài liệu, luôn kèm số trang nguồn.",
+    title: "Hỏi đáp AI",
+    text: "Giải đáp ngay khi đang học.",
   },
   {
     icon: RotateCcw,
-    title: "Nhớ lâu với ôn tập",
-    text: "3 câu kiểm tra giải thích ngay, ôn lại sau 1 · 3 · 7 ngày.",
+    title: "Ôn tập 1 · 3 · 7",
+    text: "Nhắc đúng lúc em cần nhớ.",
   },
 ] as const;
 
@@ -146,6 +146,7 @@ export function IntroGate() {
       <div className="intro-backdrop" aria-hidden="true">
         <div className="intro-aurora intro-aurora-a" />
         <div className="intro-aurora intro-aurora-b" />
+        <div className="intro-aurora intro-aurora-c" />
         <div className="intro-grid-lines" />
       </div>
 
@@ -176,8 +177,8 @@ export function IntroGate() {
             className="intro-title intro-reveal"
             style={{ animationDelay: "120ms" }}
           >
-            Biến tài liệu dài dòng thành{" "}
-            <span className="italic text-brand">một lộ trình học ngắn gọn.</span>
+            Biến tài liệu dài thành{" "}
+            <span className="italic text-brand">lộ trình ngắn.</span>
           </h2>
 
           <p
@@ -185,9 +186,7 @@ export function IntroGate() {
             className="intro-desc intro-reveal"
             style={{ animationDelay: "180ms" }}
           >
-            EduFlow biến PDF, DOCX, PPTX hay TXT thành bài giảng 5 bước có thầy Minh hoặc cô My
-            vừa nói vừa viết bảng — kèm kiểm tra nhanh, hỏi đáp bám tài liệu và lịch ôn tập
-            1 · 3 · 7 ngày.
+            Bài giảng 5 bước có thầy cô giảng kèm bảng phấn, kiểm tra và lịch ôn 1 · 3 · 7 ngày.
           </p>
 
           <ul className="intro-features" aria-label="Điểm nổi bật">

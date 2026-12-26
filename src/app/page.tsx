@@ -14,10 +14,10 @@ export default function LandingPage() {
   return (
     <>
       <IntroGate />
-      <div className="paper-texture flex min-h-dvh flex-col pb-24 lg:pb-0">
+      <div className="landing-canvas paper-texture flex min-h-dvh flex-col pb-24 lg:pb-0">
         {/* ───────── Thanh điều hướng kính lỏng ───────── */}
-        <header className="glass-surface sticky top-0 z-50 border-b border-line/60">
-          <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-50 px-3 pt-3 sm:px-4">
+          <div className="glass-surface relative mx-auto flex h-15 max-w-6xl items-center justify-between gap-2 rounded-[22px] border border-white/60 px-3 sm:px-5 dark:border-white/10">
             <Logo />
             <div className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 lg:block">
               <LandingDock variant="bar" />
@@ -26,7 +26,7 @@ export default function LandingPage() {
               <ThemeToggle />
               <Link
                 href="/thu-vien"
-                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-ink shadow-[0_12px_24px_-14px_rgba(9,86,158,0.9)] transition hover:bg-primary-hover sm:px-5"
+                className="btn-vibrant inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition active:scale-[0.98] sm:px-5"
               >
                 Vào học
                 <ArrowRight className="size-4" aria-hidden />
@@ -38,35 +38,33 @@ export default function LandingPage() {
         <main className="flex-1">
           {/* ───────── Hero ───────── */}
           <section className="relative overflow-hidden">
-            <div
-              className="pointer-events-none absolute inset-x-0 top-0 h-[540px] bg-[radial-gradient(60%_70%_at_78%_8%,rgba(11,110,208,0.10),transparent_70%),radial-gradient(45%_60%_at_8%_30%,rgba(240,169,46,0.09),transparent_70%)]"
-              aria-hidden
-            />
+            <div className="pointer-events-none absolute inset-0" aria-hidden>
+              <span className="orb orb-a -left-24 top-10 size-72" />
+              <span className="orb orb-b -right-16 top-0 size-80" />
+              <span className="orb orb-c bottom-4 left-1/3 size-64" />
+            </div>
 
-            <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:px-8 lg:pb-24 lg:pt-20">
+            <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-10 sm:px-6 sm:pb-16 sm:pt-12 lg:grid-cols-[1.04fr_0.96fr] lg:gap-8 lg:px-8 lg:pb-20 lg:pt-14">
               <div className="anim-fade-up">
-                <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-brand backdrop-blur">
-                  <span className="size-1.5 rounded-full bg-brand" aria-hidden />
+                <span className="hero-tag">
+                  <span className="hero-tag-dot" aria-hidden />
                   {APP_TAGLINE}
                 </span>
-                <h1 className="mt-6 font-serif text-[2.45rem] font-semibold leading-[1.08] tracking-[-0.03em] text-ink sm:text-[3.35rem] lg:text-[3.65rem]">
-                  Tài liệu dài dòng,
+                <h1 className="mt-5 font-serif text-[2.35rem] font-semibold leading-[1.06] tracking-[-0.03em] text-ink sm:text-[3.25rem] lg:text-[3.55rem]">
+                  Tài liệu dài,
                   <br />
                   hoá thành{" "}
-                  <span className="brush-underline italic text-brand">lộ trình học</span>
-                  <br />
-                  ngắn gọn.
+                  <span className="brush-underline italic hero-gradient-text">lộ trình ngắn.</span>
                 </h1>
-                <p className="mt-6 max-w-xl text-[1.02rem] leading-relaxed text-ink-2 sm:text-lg">
-                  EduFlow biến PDF, DOCX, PPTX hay TXT thành bài giảng 5 bước có thầy Minh hoặc cô
-                  My vừa nói vừa viết bảng — kèm kiểm tra nhanh, hỏi đáp bám tài liệu và lịch ôn
-                  1 · 3 · 7 ngày.
+                <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-2 sm:text-[1.06rem]">
+                  EduFlow biến PDF, DOCX, PPTX hay TXT thành bài giảng 5 bước có thầy cô giảng
+                  kèm bảng phấn, kiểm tra và lịch ôn 1 · 3 · 7 ngày.
                 </p>
 
-                <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
                   <Link
                     href="/thu-vien"
-                    className="group inline-flex h-13 items-center justify-center gap-2 rounded-2xl bg-primary px-7 text-base font-semibold text-primary-ink shadow-[0_22px_38px_-20px_rgba(9,86,158,0.85)] transition hover:bg-primary-hover active:scale-[0.98]"
+                    className="btn-vibrant group inline-flex h-13 items-center justify-center gap-2 rounded-2xl px-6 text-base font-semibold transition active:scale-[0.98]"
                   >
                     Bắt đầu học miễn phí
                     <ArrowRight
@@ -76,30 +74,30 @@ export default function LandingPage() {
                   </Link>
                   <a
                     href="#xem-thu"
-                    className="glass-chip inline-flex h-13 items-center justify-center gap-2 rounded-2xl border border-line/80 bg-surface/60 px-6 text-base font-semibold text-ink transition hover:border-brand/40 hover:bg-surface/85"
+                    className="glass-chip inline-flex h-13 items-center justify-center gap-2 rounded-2xl border border-white/70 bg-white/55 px-6 text-base font-semibold text-ink transition hover:border-brand/40 hover:bg-white/80 dark:border-white/15 dark:bg-white/[0.06] dark:hover:bg-white/10"
                   >
                     <PlayCircle className="size-5 text-brand" aria-hidden />
                     Xem giảng thử
                   </a>
                 </div>
 
-                <p className="mt-5 text-sm text-muted">
-                  Không cần đăng nhập · Khảo sát 30 giây · Tặng sẵn 2 tài liệu mẫu
+                <p className="mt-4 text-sm text-muted">
+                  Miễn phí · Không cần đăng nhập · Tặng sẵn 2 tài liệu mẫu
                 </p>
 
-                <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+                <div className="mt-4 flex flex-wrap items-center gap-2">
                   <a
                     href={APK_URL}
-                    className="inline-flex items-center gap-1.5 font-semibold text-brand underline decoration-brand/30 underline-offset-4 transition hover:decoration-brand"
+                    className="glass-chip inline-flex h-10 items-center gap-1.5 rounded-full border border-white/65 bg-white/45 px-3.5 text-[13px] font-semibold text-ink-2 transition hover:text-brand dark:border-white/10 dark:bg-white/[0.05]"
                   >
-                    <Smartphone className="size-4" aria-hidden />
+                    <Smartphone className="size-4 text-brand" aria-hidden />
                     Tải app Android (APK)
                   </a>
                   <a
                     href={REPO_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 font-medium text-ink-2 transition hover:text-brand"
+                    className="glass-chip inline-flex h-10 items-center gap-1.5 rounded-full border border-white/65 bg-white/45 px-3.5 text-[13px] font-semibold text-ink-2 transition hover:text-brand dark:border-white/10 dark:bg-white/[0.05]"
                   >
                     <Github className="size-4" aria-hidden />
                     Mã nguồn GitHub
@@ -107,7 +105,7 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              <div className="anim-fade-up" style={{ animationDelay: "120ms" }}>
+              <div className="anim-fade-up relative" style={{ animationDelay: "120ms" }}>
                 <HeroVisual />
               </div>
             </div>

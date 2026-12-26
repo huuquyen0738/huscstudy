@@ -451,8 +451,8 @@ export function TeacherDemo() {
 
         <p className="px-1.5 pb-1 pt-2.5 text-[11px] leading-relaxed text-muted">
           {withVoice
-            ? `Bản xem thử đọc bằng giọng tiếng Việt có sẵn trên trình duyệt của em. Thử đổi giữa Thầy Minh và Cô My để xem cả nhân vật lẫn giọng đọc thay đổi. Trong lớp học thật, giáo viên đọc bằng giọng AI tự nhiên hơn.`
-            : "Trình duyệt của em chưa có giọng tiếng Việt, nên bản xem thử minh hoạ bằng phụ đề và hoạt ảnh. Em vẫn đổi được giữa Thầy Minh và Cô My để xem hai nhân vật. Trong lớp học thật, giáo viên luôn có giọng đọc tiếng Việt."}
+            ? "Bản xem thử dùng giọng tiếng Việt của trình duyệt. Lớp học thật đọc bằng giọng AI tự nhiên."
+            : "Bản xem thử minh hoạ bằng phụ đề. Lớp học thật có giọng đọc tiếng Việt."}
         </p>
       </div>
     </div>

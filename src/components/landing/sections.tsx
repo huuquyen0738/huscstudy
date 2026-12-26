@@ -28,11 +28,8 @@ function SectionHeading({
 }) {
   return (
     <div className={align === "center" ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
-      <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.18em] text-brand">
-        <span className="h-px w-6 bg-brand/50" aria-hidden />
-        {eyebrow}
-      </span>
-      <h2 className="mt-4 font-serif text-3xl font-semibold leading-[1.14] tracking-[-0.02em] text-ink sm:text-4xl">
+      <span className="section-eyebrow">{eyebrow}</span>
+      <h2 className="mt-4 font-serif text-[2rem] font-semibold leading-[1.12] tracking-[-0.025em] text-ink sm:text-[2.55rem]">
         {title}
       </h2>
       {description ? (
@@ -55,28 +52,28 @@ export function HowItWorks() {
     {
       n: "01",
       icon: UploadCloud,
-      title: "Tải tài liệu lên",
-      text: "Kéo thả một tệp PDF, DOCX, PPTX hoặc TXT. EduFlow đọc từng trang, tách ý và nói rõ nếu tệp không đủ chữ để dạy.",
-      tone: "bg-terra-soft text-terra",
+      title: "Tải tài liệu",
+      text: "Kéo thả PDF, DOCX, PPTX hoặc TXT. EduFlow đọc từng trang.",
+      tone: "tile-vibrant tile-amber",
     },
     {
       n: "02",
       icon: Sparkles,
       title: "Nhận lộ trình 5 bước",
-      text: "Mở đầu, giảng giải, ví dụ, câu hỏi rồi tóm tắt — mọi ý đều bám sát tài liệu của em và trích rõ số trang.",
-      tone: "bg-brand-soft text-brand",
+      text: "Mở đầu, giảng giải, ví dụ, hỏi nhanh, tóm tắt — bám tài liệu và trích số trang.",
+      tone: "tile-vibrant tile-violet",
     },
     {
       n: "03",
       icon: BookOpen,
-      title: "Học, kiểm tra, ôn lại",
-      text: "Nghe thầy Minh hoặc cô My giảng kèm bảng phấn, làm 3 câu kiểm tra có giải thích và để EduFlow nhắc ôn sau 1 · 3 · 7 ngày.",
-      tone: "bg-accent-soft text-accent-hover",
+      title: "Học và nhớ lâu",
+      text: "Nghe thầy Minh hoặc cô My giảng, làm 3 câu kiểm tra, ôn lại sau 1 · 3 · 7 ngày.",
+      tone: "tile-vibrant tile-teal",
     },
   ];
 
   return (
-    <section id="cach-hoat-dong" className="relative scroll-mt-24 py-16 sm:py-24">
+    <section id="cach-hoat-dong" className="relative scroll-mt-24 py-14 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="Cách hoạt động"
@@ -86,14 +83,14 @@ export function HowItWorks() {
               <span className="italic text-brand">lộ trình liền mạch.</span>
             </>
           }
-          description="Em không cần soạn đề cương hay tự tóm tắt. Đưa tài liệu cho EduFlow — phần còn lại để thầy lo."
+          description="Đưa tài liệu, nhận bài giảng, học và ôn ngay."
         />
 
-        <ol className="mt-11 grid gap-4 md:grid-cols-3">
+        <ol className="mt-9 grid gap-4 md:grid-cols-3">
           {steps.map((step) => (
             <li
               key={step.n}
-              className="glass-card flex flex-col rounded-[26px] p-6 transition-transform duration-300 hover:-translate-y-0.5"
+              className="glass-card flex flex-col rounded-[26px] p-5 transition-transform duration-300 hover:-translate-y-0.5 sm:p-6"
             >
               <div className="flex items-center justify-between">
                 <span className={`flex size-11 items-center justify-center rounded-2xl ${step.tone}`}>
@@ -101,10 +98,10 @@ export function HowItWorks() {
                 </span>
                 <span className="font-serif text-sm font-semibold italic text-muted/70">{step.n}</span>
               </div>
-              <h3 className="mt-5 font-serif text-xl font-semibold leading-snug tracking-[-0.01em] text-ink">
+              <h3 className="mt-4 font-serif text-xl font-semibold leading-snug tracking-[-0.01em] text-ink">
                 {step.title}
               </h3>
-              <p className="mt-2 text-[0.93rem] leading-relaxed text-ink-2">{step.text}</p>
+              <p className="mt-2 text-[0.94rem] leading-relaxed text-ink-2">{step.text}</p>
             </li>
           ))}
         </ol>
@@ -117,29 +114,29 @@ export function HowItWorks() {
 
 export function DemoSection() {
   const points = [
-    "Bảng phấn đổi nội dung theo từng ý, ghi rõ khi thầy thêm ví dụ minh hoạ.",
-    "Phụ đề tô sáng đúng từ đang đọc — nhìn là theo kịp bài giảng.",
-    "Thử đổi giữa Thầy Minh và Cô My để xem cả nhân vật lẫn giọng đọc thay đổi.",
+    "Bảng phấn đổi theo từng ý, ghi rõ ví dụ thêm.",
+    "Phụ đề tô sáng đúng từ đang đọc.",
+    "Đổi Thầy Minh / Cô My tuỳ ý.",
   ];
   return (
     <section
       id="xem-thu"
-      className="relative scroll-mt-20 border-y border-line/60 bg-surface/35 py-16 sm:py-24"
+      className="relative scroll-mt-24 border-y border-white/45 bg-white/25 py-14 backdrop-blur-[2px] dark:border-white/10 dark:bg-white/[0.035] sm:py-20"
     >
-      <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[0.88fr_1.12fr] lg:gap-12 lg:px-8">
+      <div className="mx-auto grid max-w-6xl items-center gap-9 px-4 sm:px-6 lg:grid-cols-[0.86fr_1.14fr] lg:gap-12 lg:px-8">
         <div>
           <SectionHeading
             align="left"
             eyebrow="Xem giảng thử"
             title={
               <>
-                Thầy đọc đến đâu, bảng phấn và phụ đề{" "}
-                <span className="italic text-brand">theo đến đó.</span>
+                Giảng đến đâu,{" "}
+                <span className="italic text-brand">bảng phấn theo đến đó.</span>
               </>
             }
-            description="Không chỉ đọc lại văn bản: giọng đọc, cử chỉ, bảng phấn và phụ đề cùng tiến theo từng câu giảng."
+            description="Giọng đọc, cử chỉ, bảng phấn và phụ đề cùng nhịp theo từng câu."
           />
-          <ul className="mt-6 space-y-3">
+          <ul className="mt-5 space-y-2.5">
             {points.map((p) => (
               <li
                 key={p}
@@ -150,15 +147,15 @@ export function DemoSection() {
               </li>
             ))}
           </ul>
-          <div className="mt-7 flex flex-wrap items-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center gap-3">
             <Link
               href="/thu-vien"
-              className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-ink shadow-[0_16px_30px_-18px_rgba(9,86,158,0.9)] transition hover:bg-primary-hover active:scale-[0.98]"
+              className="btn-vibrant inline-flex h-12 items-center gap-2 rounded-full px-6 text-sm font-semibold transition active:scale-[0.98]"
             >
               Vào lớp học thật
               <ArrowRight className="size-4" aria-hidden />
             </Link>
-            <span className="text-sm text-muted">Tài liệu mẫu soạn sẵn — không cần tải gì.</span>
+            <span className="text-sm text-muted">Không cần tải gì — dùng tài liệu mẫu.</span>
           </div>
         </div>
 
@@ -177,55 +174,51 @@ function FeatureCard({
   title,
   children,
   visual,
-  tone = "surface",
+  tone,
 }: {
   icon: LucideIcon;
   title: string;
   children: React.ReactNode;
   visual?: React.ReactNode;
-  tone?: "surface" | "mint" | "cream";
+  tone: string;
 }) {
   return (
-    <article
-      className={`glass-card group flex flex-col rounded-[26px] p-6 ${
-        tone === "mint" ? "glass-tone-mint" : tone === "cream" ? "glass-tone-cream" : ""
-      }`}
-    >
+    <article className="glass-card group flex flex-col rounded-[26px] p-5 sm:p-6">
       <div className="flex items-center gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface text-brand shadow-sm dark:bg-surface-2">
+        <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${tone}`}>
           <Icon className="size-5" aria-hidden />
         </span>
-        <h3 className="font-serif text-[1.22rem] font-semibold leading-snug tracking-[-0.01em] text-ink">
+        <h3 className="font-serif text-[1.18rem] font-semibold leading-snug tracking-[-0.01em] text-ink">
           {title}
         </h3>
       </div>
-      <p className="mt-3 text-[0.93rem] leading-relaxed text-ink-2">{children}</p>
-      {visual ? <div className="mt-5">{visual}</div> : null}
+      <p className="mt-2.5 text-[0.93rem] leading-relaxed text-ink-2">{children}</p>
+      {visual ? <div className="mt-4">{visual}</div> : null}
     </article>
   );
 }
 
 export function FeaturesSection() {
-  const phases = ["Mở đầu", "Giảng giải", "Ví dụ", "Dừng suy nghĩ", "Tóm tắt"];
+  const phases = ["Mở đầu", "Giảng giải", "Ví dụ", "Hỏi nhanh", "Tóm tắt"];
   return (
-    <section id="tinh-nang" className="relative scroll-mt-24 py-16 sm:py-24">
+    <section id="tinh-nang" className="relative scroll-mt-24 py-14 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="Tính năng"
           title={
             <>
-              Gọn gàng, nhưng đủ để{" "}
-              <span className="italic text-brand">hiểu bài ngay tại lớp.</span>
+              Gọn nhưng đủ để{" "}
+              <span className="italic text-brand">hiểu bài ngay.</span>
             </>
           }
-          description="Từ đọc tài liệu, giảng giải, kiểm tra đến nhắc ôn đúng lúc — tất cả trong một lộ trình."
+          description="Học, hỏi, kiểm tra và ôn đúng lúc — trong một lộ trình."
         />
 
-        <div className="mt-11 grid gap-4 md:grid-cols-2">
+        <div className="mt-9 grid gap-4 md:grid-cols-2">
           <FeatureCard
             icon={ListOrdered}
-            title="Lộ trình 5 bước, bám sát tài liệu"
-            tone="mint"
+            title="Lộ trình 5 bước"
+            tone="tile-vibrant tile-sky"
             visual={
               <ol className="flex flex-wrap items-center gap-1.5">
                 {phases.map((phase, i) => (
@@ -241,13 +234,14 @@ export function FeaturesSection() {
               </ol>
             }
           >
-            Mỗi bài đi từ gợi tò mò, giảng từng ý, lấy ví dụ, dừng hỏi em một câu rồi chốt ý chính.
-            EduFlow chỉ dạy điều có trong tài liệu và trích rõ số trang.
+            Mở đầu, giảng giải, ví dụ, hỏi nhanh rồi tóm tắt. Chỉ dạy điều có trong tài liệu,
+            trích rõ số trang.
           </FeatureCard>
 
           <FeatureCard
             icon={MessageCircleQuestion}
-            title="Hỏi đáp & phân tích bằng AI"
+            title="Hỏi đáp bằng AI"
+            tone="tile-vibrant tile-violet"
             visual={
               <div className="space-y-2 text-xs">
                 <p className="ml-auto w-fit max-w-[92%] rounded-2xl rounded-br-md bg-primary px-3 py-2 font-medium text-primary-ink">
@@ -259,13 +253,13 @@ export function FeaturesSection() {
               </div>
             }
           >
-            Gõ bất kỳ thắc mắc nào khi đang học, hoặc xem phân tích tổng quan, chủ đề và thuật ngữ.
-            Câu trả lời luôn bám tài liệu của em, kèm số trang — không bịa ngoài tài liệu.
+            Gõ thắc mắc khi đang học. Câu trả lời bám tài liệu, kèm số trang — không bịa ngoài.
           </FeatureCard>
 
           <FeatureCard
             icon={SlidersHorizontal}
             title="Ba mức độ vừa sức"
+            tone="tile-vibrant tile-teal"
             visual={
               <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-surface-2 p-1.5 text-center text-[11px] font-semibold">
                 <span className="rounded-lg px-1 py-1.5 text-muted">Dễ hơn</span>
@@ -276,14 +270,13 @@ export function FeaturesSection() {
               </div>
             }
           >
-            Cùng một tài liệu nhưng em chọn được nhịp học: lược bớt ý phụ khi mới bắt đầu, hoặc đào
-            sâu thêm khi đã nắm chắc.
+            Chọn nhịp học: nhẹ hơn khi mới bắt đầu, sâu hơn khi đã nắm chắc.
           </FeatureCard>
 
           <FeatureCard
             icon={Repeat}
-            title="Kiểm tra & ôn tập 1 · 3 · 7 ngày"
-            tone="cream"
+            title="Kiểm tra & ôn tập"
+            tone="tile-vibrant tile-amber"
             visual={
               <div className="flex items-center justify-between rounded-xl bg-surface/80 px-3 py-2.5 dark:bg-surface-2/80">
                 {[
@@ -302,14 +295,12 @@ export function FeaturesSection() {
               </div>
             }
           >
-            Ba câu hỏi kiểm tra ngay sau bài giảng, giải thích tức thì. Câu nào sai, EduFlow tự nhắc em
-            ôn lại sau 1, 3 rồi 7 ngày để nhớ lâu.
+            3 câu kiểm tra giải thích ngay. Câu sai được nhắc ôn sau 1, 3 và 7 ngày.
           </FeatureCard>
         </div>
 
-        <p className="mx-auto mt-7 max-w-2xl text-center text-xs leading-relaxed text-muted">
-          Kèm ghi chú gắn câu giảng, tiến độ học mỗi ngày, giọng đọc tự nhiên tuỳ chọn và dữ liệu lưu
-          ngay trên thiết bị của em.
+        <p className="mx-auto mt-6 max-w-2xl text-center text-xs leading-relaxed text-muted">
+          Kèm ghi chú, tiến độ, giọng đọc tự nhiên và dữ liệu lưu trên thiết bị.
         </p>
       </div>
     </section>
