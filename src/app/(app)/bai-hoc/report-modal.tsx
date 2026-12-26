@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import { Check, Flag, Loader2, Quote, Send } from "lucide-react";
 import { Modal } from "@/components/modal";
 import { useToast } from "@/components/toast";
+import { teacherRole, type TeacherVariant } from "@/components/teacher";
 import { apiSend, errorMessage } from "@/lib/client";
 import type { Sentence } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -22,26 +23,38 @@ export function ReportModal({
   onClose,
   lessonId,
   sentence,
+  teacherVariant = "thay",
 }: {
   open: boolean;
   onClose: () => void;
   lessonId: string;
   sentence: Sentence | null;
+  teacherVariant?: TeacherVariant;
 }) {
   if (!open) return null;
-  return <ReportForm onClose={onClose} lessonId={lessonId} sentence={sentence} />;
+  return (
+    <ReportForm
+      onClose={onClose}
+      lessonId={lessonId}
+      sentence={sentence}
+      teacherVariant={teacherVariant}
+    />
+  );
 }
 
 function ReportForm({
   onClose,
   lessonId,
   sentence,
+  teacherVariant,
 }: {
   onClose: () => void;
   lessonId: string;
   sentence: Sentence | null;
+  teacherVariant: TeacherVariant;
 }) {
   const { toast } = useToast();
+  const teacher = teacherRole(teacherVariant);
   const [reason, setReason] = useState<string>(REPORT_REASONS[0]);
   const [detail, setDetail] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -62,7 +75,7 @@ function ReportForm({
         reason,
         detail: detail.replace(/\s+/g, " ").trim().slice(0, 700),
       });
-      toast("Thầy đã nhận được góp ý của em. Cảm ơn em rất nhiều!", "success");
+      toast(`${teacher.role} đã nhận được góp ý của em. Cảm ơn em rất nhiều!`, "success");
       submittingRef.current = false;
       onClose();
     } catch (err) {
@@ -77,7 +90,7 @@ function ReportForm({
       open
       onClose={handleClose}
       title="Báo lỗi câu giảng này"
-      description="Thầy sẽ đọc lại và chỉnh sửa câu giảng này. Em mô tả càng rõ, thầy sửa càng nhanh nhé."
+      description={`${teacher.role} sẽ đọc lại và chỉnh sửa câu giảng này. Em mô tả càng rõ, ${teacher.roleLower} sửa càng nhanh nhé.`}
       className="max-w-lg"
     >
       {sentence ? (

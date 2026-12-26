@@ -19,8 +19,10 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { useToast } from "@/components/toast";
+import { teacherRole, type TeacherVariant } from "@/components/teacher";
 import { apiSend, errorMessage } from "@/lib/client";
 import { PHASE_LABELS } from "@/lib/speech";
+import { adaptTeacherText } from "@/lib/teacher-address";
 import type { AskResponse, NoteDTO, Sentence } from "@/lib/types";
 import { cn, formatRelativeDate } from "@/lib/utils";
 
@@ -63,6 +65,7 @@ export const LessonPanels = memo(function LessonPanels({
   onTabChange,
   noteSignal,
   onJump,
+  teacherVariant,
 }: {
   lessonId: string;
   lessonTitle: string;
@@ -75,8 +78,10 @@ export const LessonPanels = memo(function LessonPanels({
   onTabChange: (tab: PanelTab) => void;
   noteSignal: number;
   onJump: (index: number) => void;
+  teacherVariant: TeacherVariant;
 }) {
   const [notes, setNotes] = useState<NoteDTO[]>(initialNotes);
+  const teacher = teacherRole(teacherVariant);
 
   // Khi máy chủ gửi danh sách ghi chú mới (đổi bài, tải lại), đồng bộ lại ngay khi render.
   const [prevInitialNotes, setPrevInitialNotes] = useState(initialNotes);
@@ -87,7 +92,7 @@ export const LessonPanels = memo(function LessonPanels({
 
   const tabs: { key: PanelTab; label: string; icon: typeof ListVideo; badge?: number }[] = [
     { key: "content", label: "Nội dung", icon: ListVideo },
-    { key: "ask", label: "Hỏi thầy", icon: MessageCircleQuestion },
+    { key: "ask", label: `Hỏi ${teacher.roleLower}`, icon: MessageCircleQuestion },
     { key: "notes", label: "Ghi chú", icon: StickyNote, badge: notes.length },
   ];
 
@@ -137,6 +142,7 @@ export const LessonPanels = memo(function LessonPanels({
             sentences={sentences}
             currentIndex={currentIndex}
             onJump={onJump}
+            teacherVariant={teacherVariant}
           />
         ) : tab === "ask" ? (
           <AskPanel
@@ -145,6 +151,7 @@ export const LessonPanels = memo(function LessonPanels({
             keyPoints={keyPoints}
             onJump={onJump}
             sentences={sentences}
+            teacherVariant={teacherVariant}
           />
         ) : (
           <NotesPanel
@@ -155,6 +162,7 @@ export const LessonPanels = memo(function LessonPanels({
             setNotes={setNotes}
             noteSignal={noteSignal}
             onJump={onJump}
+            teacherVariant={teacherVariant}
           />
         )}
       </div>
@@ -168,12 +176,15 @@ function TranscriptPanel({
   sentences,
   currentIndex,
   onJump,
+  teacherVariant,
 }: {
   sentences: Sentence[];
   currentIndex: number;
   onJump: (index: number) => void;
+  teacherVariant: TeacherVariant;
 }) {
   const listRef = useRef<HTMLDivElement>(null);
+  const teacher = teacherRole(teacherVariant);
 
   useEffect(() => {
     const container = listRef.current;
@@ -197,7 +208,7 @@ function TranscriptPanel({
       <div className="flex items-center justify-between gap-2 pb-3">
         <p className="text-[13px] text-muted">
           <span className="font-semibold text-ink-2">{sentences.length} câu giảng</span> • bấm vào
-          câu để thầy chuyển đến đó
+          câu để {teacher.roleLower} chuyển đến đó
         </p>
         <span className="hidden items-center gap-1 text-[11px] font-medium text-brand sm:inline-flex">
           <BookOpen className="size-3.5" aria-hidden />
@@ -284,14 +295,17 @@ function AskPanel({
   keyPoints,
   onJump,
   sentences,
+  teacherVariant,
 }: {
   lessonId: string;
   lessonTitle: string;
   keyPoints: string[];
   onJump: (index: number) => void;
   sentences: Sentence[];
+  teacherVariant: TeacherVariant;
 }) {
   const { toast } = useToast();
+  const teacher = teacherRole(teacherVariant);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [asking, setAsking] = useState(false);
@@ -342,6 +356,7 @@ function AskPanel({
       const res = await apiSend<AskResponse>(`/api/lessons/${lessonId}/ask`, "POST", {
         question: q,
         history,
+        teacher: teacherVariant,
       });
       setMessages((prev) => [
         ...prev,
@@ -363,7 +378,7 @@ function AskPanel({
         {
           id: nextMessageId("a"),
           role: "assistant",
-          text: `Thầy chưa trả lời được câu này: ${msg} Em thử gửi lại giúp thầy nhé.`,
+          text: `${teacher.role} chưa trả lời được câu này: ${msg} Em thử gửi lại giúp ${teacher.roleLower} nhé.`,
           grounded: false,
           pages: [],
           source: "local",
@@ -396,11 +411,11 @@ function AskPanel({
               <MessageCircleQuestion className="size-5.5" aria-hidden />
             </span>
             <h3 className="mt-3 font-serif text-lg font-semibold text-ink">
-              Có chỗ nào chưa rõ, em hỏi thầy nhé
+              Có chỗ nào chưa rõ, em hỏi {teacher.roleLower} nhé
             </h3>
             <p className="mt-1.5 max-w-xs text-[13px] leading-relaxed text-muted">
-              Thầy tra ngay trong tài liệu của em và luôn nói rõ thông tin nằm ở trang nào. Thầy
-              không bịa nội dung ngoài tài liệu.
+              {teacher.role} tra ngay trong tài liệu của em và luôn nói rõ thông tin nằm ở trang
+              nào. {teacher.role} không bịa nội dung ngoài tài liệu.
             </p>
             <div className="mt-4 w-full space-y-2">
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
@@ -495,7 +510,7 @@ function AskPanel({
             </span>
             <div className="inline-flex items-center gap-2 rounded-2xl rounded-tl-md border border-line bg-surface-2 px-3.5 py-2.5 text-[13px] text-muted">
               <Loader2 className="size-3.5 animate-spin text-brand" aria-hidden />
-              Thầy đang tra trong tài liệu…
+              {teacher.role} đang tra trong tài liệu…
             </div>
           </div>
         ) : null}
@@ -526,8 +541,8 @@ function AskPanel({
             onChange={(e) => setInput(e.target.value)}
             maxLength={400}
             disabled={asking}
-            placeholder="Hỏi thầy về nội dung tài liệu…"
-            aria-label="Câu hỏi cho thầy"
+            placeholder={`Hỏi ${teacher.roleLower} về nội dung tài liệu…`}
+            aria-label={`Câu hỏi cho ${teacher.roleLower}`}
             className="h-9 min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-muted disabled:opacity-60"
           />
           <button
@@ -562,6 +577,7 @@ function NotesPanel({
   setNotes,
   noteSignal,
   onJump,
+  teacherVariant,
 }: {
   lessonId: string;
   sentences: Sentence[];
@@ -570,8 +586,10 @@ function NotesPanel({
   setNotes: React.Dispatch<React.SetStateAction<NoteDTO[]>>;
   noteSignal: number;
   onJump: (index: number) => void;
+  teacherVariant: TeacherVariant;
 }) {
   const { toast } = useToast();
+  const teacher = teacherRole(teacherVariant);
   const [draft, setDraft] = useState("");
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -682,7 +700,7 @@ function NotesPanel({
           value={draft}
           onChange={(e) => setDraft(e.target.value.slice(0, 600))}
           rows={3}
-          placeholder="Ghi lại điều em muốn nhớ từ câu thầy vừa giảng…"
+          placeholder={`Ghi lại điều em muốn nhớ từ câu ${teacher.roleLower} vừa giảng…`}
           aria-label="Nội dung ghi chú mới"
           className="mt-3 w-full resize-none rounded-xl border border-line bg-surface px-3.5 py-2.5 text-[13px] leading-relaxed outline-none transition placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/10"
         />
@@ -715,8 +733,8 @@ function NotesPanel({
           </span>
           <p className="mt-2.5 text-sm font-semibold text-ink">Chưa có ghi chú nào</p>
           <p className="mt-1 max-w-xs text-xs leading-relaxed text-muted">
-            Khi nghe đến ý quan trọng, em ghi lại một câu ngắn — thầy sẽ đính ghi chú đó vào đúng
-            câu giảng để lần sau mở ra là thấy ngay.
+            Khi nghe đến ý quan trọng, em ghi lại một câu ngắn — {teacher.roleLower} sẽ đính ghi
+            chú đó vào đúng câu giảng để lần sau mở ra là thấy ngay.
           </p>
         </div>
       ) : (
@@ -725,12 +743,17 @@ function NotesPanel({
             const sIdx = indexById.get(n.sentenceId);
             const editing = editingId === n.id;
             const busy = busyId === n.id;
+            const quoteText = n.sentenceText
+              ? sIdx !== undefined
+                ? (sentences[sIdx]?.text ?? n.sentenceText)
+                : adaptTeacherText(n.sentenceText, teacherVariant)
+              : null;
             return (
               <li
                 key={n.id}
                 className="rounded-2xl border border-line bg-surface p-3.5 transition hover:border-line-strong"
               >
-                {n.sentenceText ? (
+                {quoteText ? (
                   <button
                     type="button"
                     disabled={sIdx === undefined}
@@ -741,7 +764,7 @@ function NotesPanel({
                     title={sIdx !== undefined ? "Chuyển đến câu giảng này" : undefined}
                   >
                     <Quote className="mt-0.5 size-3.5 shrink-0 text-accent-hover" aria-hidden />
-                    <span className="line-clamp-2">{n.sentenceText}</span>
+                    <span className="line-clamp-2">{quoteText}</span>
                   </button>
                 ) : null}
 

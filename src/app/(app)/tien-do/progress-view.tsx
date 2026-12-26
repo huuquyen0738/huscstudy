@@ -21,6 +21,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { DocCover } from "@/components/doc-cover";
+import { teacherRole, useTeacherVariant } from "@/components/teacher";
 import { LEARNER_TYPE_LABELS } from "@/lib/constants";
 import { docHref, lessonHref } from "@/lib/paths";
 import type { RecentActivityItem, StatsData } from "@/lib/stats";
@@ -56,7 +57,8 @@ export function ProgressView({
   user: UserPublic;
   fileTypeById: Map<string, FileType>;
 }) {
-    const goal = Math.max(1, stats.dailyGoal || 2);
+  const teacher = teacherRole(useTeacherVariant());
+  const goal = Math.max(1, stats.dailyGoal || 2);
   const goalPercent = pct(stats.todayLessons, goal);
   const goalDone = stats.todayLessons >= goal;
 
@@ -104,7 +106,7 @@ export function ProgressView({
       hint:
         stats.attemptCount > 0
           ? `${stats.correctCount}/${stats.attemptCount} câu trả lời đúng`
-          : "Làm bài kiểm tra để thầy đo mức nhớ",
+          : `Làm bài kiểm tra để ${teacher.roleLower} đo mức nhớ`,
       icon: Target,
       tone: "bg-brand-soft text-brand",
     },
@@ -209,7 +211,7 @@ export function ProgressView({
               </h2>
               <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-[#d6eaf9]">
                 {goalDone
-                  ? "Học đều mỗi ngày quan trọng hơn học dồn. Em có thể ôn tập hoặc nghỉ ngơi — thầy vẫn ở đây khi em cần."
+                  ? `Học đều mỗi ngày quan trọng hơn học dồn. Em có thể ôn tập hoặc nghỉ ngơi — ${teacher.roleLower} vẫn ở đây khi em cần.`
                   : `Mục tiêu là ${goal} bài mỗi ngày (mỗi bài chỉ vài phút). Em có thể đổi mục tiêu trong phần Cài đặt.`}
               </p>
               <div className="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs font-medium text-[#d6eaf9]">
@@ -312,8 +314,8 @@ export function ProgressView({
             Chưa có bài học nào để thống kê
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ink-2">
-            Em tải tài liệu đầu tiên lên thư viện, thầy sẽ soạn bài giảng và từ đó tiến độ học tập
-            của em sẽ được ghi lại tại đây.
+            Em tải tài liệu đầu tiên lên thư viện, {teacher.roleLower} sẽ soạn bài giảng và từ đó tiến
+            độ học tập của em sẽ được ghi lại tại đây.
           </p>
           <Link
             href="/thu-vien"

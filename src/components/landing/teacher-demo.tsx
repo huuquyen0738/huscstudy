@@ -6,6 +6,7 @@ import { Blackboard } from "@/components/blackboard";
 import { SubtitleText } from "@/components/subtitle-text";
 import { Teacher, teacherRole, type TeacherGesture, type TeacherVariant } from "@/components/teacher";
 import { estimateDuration } from "@/lib/speech";
+import { adaptBoardNote, adaptTeacherText } from "@/lib/teacher-address";
 import type { BoardNote } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -167,17 +168,19 @@ export function TeacherDemo() {
   const startLine = useCallback(
     (index: number) => {
       const line = DEMO_LINES[index];
+      const choice = variantRef.current;
+      const text = adaptTeacherText(line.text, choice);
       finishRef.current = false;
       stopRaf();
       cancelSpeech();
       setSpeaking(true);
 
       const rate = 1;
-      const totalMs = (estimateDuration(line.text) / rate) * 1000;
+      const totalMs = (estimateDuration(text) / rate) * 1000;
 
       if (supportsSpeech.current && voiceRef.current) {
         try {
-          const u = new SpeechSynthesisUtterance(line.text);
+          const u = new SpeechSynthesisUtterance(text);
           u.voice = voiceRef.current;
           u.lang = "vi-VN";
           u.rate = rate;
@@ -277,6 +280,8 @@ export function TeacherDemo() {
   }, [stopRaf]);
 
   const line = DEMO_LINES[idx];
+  const displayText = adaptTeacherText(line.text, variant);
+  const displayBoard = adaptBoardNote(line.board, variant);
   const ended = progress >= 0.999 && !playing;
 
   return (
@@ -347,7 +352,7 @@ export function TeacherDemo() {
         <div className="wall-surface relative overflow-hidden rounded-[20px] border border-line/60 pb-0 pt-3 sm:pt-4">
           <div className="relative px-3 sm:px-4">
             <div className="relative z-10 mr-[19%] sm:mr-[21%]">
-              <Blackboard note={line.board} noteKey={`${idx}-${line.phase}`} page={line.page} compact />
+              <Blackboard note={displayBoard} noteKey={`${idx}-${line.phase}-${variant}`} page={line.page} compact />
             </div>
             <Teacher
               key={variant}
@@ -368,7 +373,7 @@ export function TeacherDemo() {
                 {line.phase}
               </span>
               <p className="min-h-[3.25rem] text-[0.92rem] font-medium leading-relaxed text-chalk sm:min-h-[3rem] sm:text-[0.98rem]">
-                <SubtitleText text={line.text} progress={progress} active={playing || speaking} />
+                <SubtitleText text={displayText} progress={progress} active={playing || speaking} />
               </p>
             </div>
           </div>

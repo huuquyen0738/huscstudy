@@ -80,7 +80,7 @@ const GOAL_HINTS: Record<number, string> = {
   3: "Nghiêm túc — ba bài mỗi ngày, tiến bộ rõ rệt.",
   4: "Chăm chỉ — bốn bài mỗi ngày, rất đáng khen!",
   5: "Rất chăm — năm bài mỗi ngày, nhớ giữ sức nhé.",
-  6: "Bứt phá — sáu bài mỗi ngày, thầy sẽ theo sát em.",
+  6: "Bứt phá — sáu bài mỗi ngày, giáo viên sẽ theo sát em.",
 };
 
 const THEME_OPTIONS: { value: ThemeChoice; label: string; hint: string; icon: typeof Sun }[] = [
@@ -393,7 +393,7 @@ export function SettingsView({ user }: { user: UserPublic }) {
       return;
     }
     if (learnerType === "student" && major.trim().length < 2) {
-      setProfileError("Em nhập giúp thầy ngành học của mình nhé (ít nhất 2 ký tự).");
+      setProfileError(`Em nhập giúp ${teacher.roleLower} ngành học của mình nhé (ít nhất 2 ký tự).`);
       return;
     }
 
@@ -423,7 +423,7 @@ export function SettingsView({ user }: { user: UserPublic }) {
           dailyGoal: next.dailyGoal || 2,
         }),
       );
-      toast("Thầy đã lưu thay đổi hồ sơ của em.", "success");
+      toast(`${teacher.role} đã lưu thay đổi hồ sơ của em.`, "success");
       router.refresh();
     } catch (err) {
       const msg = errorMessage(err);
@@ -466,7 +466,7 @@ export function SettingsView({ user }: { user: UserPublic }) {
       if (speech.urls.length === 0) {
         speech.revoke();
         setPreviewing(false);
-        setPreviewError("Chưa lấy được giọng đọc để nghe thử. Em thử lại giúp thầy nhé.");
+        setPreviewError(`Chưa lấy được giọng đọc để nghe thử. Em thử lại giúp ${teacher.roleLower} nhé.`);
         return;
       }
       if (speech.fallbackReason) setPreviewError(speech.fallbackReason);
@@ -489,7 +489,7 @@ export function SettingsView({ user }: { user: UserPublic }) {
           previewRevokeRef.current = () => {};
           setPreviewing(false);
           setPreviewError(
-            "Chưa nghe thử được giọng đọc máy chủ. Trong lớp học, thầy sẽ tự chuyển sang giọng tiếng Việt có sẵn trên trình duyệt của em.",
+            `Chưa nghe thử được giọng đọc máy chủ. Trong lớp học, ${teacher.roleLower} sẽ tự chuyển sang giọng tiếng Việt có sẵn trên trình duyệt của em.`,
           );
         }
       };
@@ -552,8 +552,8 @@ export function SettingsView({ user }: { user: UserPublic }) {
           Cài đặt
         </h1>
         <p className="mt-2 max-w-2xl text-[0.95rem] leading-relaxed text-ink-2">
-          Chỉnh hồ sơ, mục tiêu mỗi ngày, giọng thầy đọc và giao diện sao cho hợp với em nhất. Mọi
-          thay đổi được lưu ngay trên EduFlow của em.
+          Chỉnh hồ sơ, mục tiêu mỗi ngày, giọng {teacher.roleLower} đọc và giao diện sao cho hợp với
+          em nhất. Mọi thay đổi được lưu ngay trên EduFlow của em.
         </p>
       </header>
 
@@ -601,7 +601,7 @@ export function SettingsView({ user }: { user: UserPublic }) {
               Hồ sơ học tập
             </h2>
             <p className="mt-1 text-[13px] leading-relaxed text-ink-2">
-              Thầy dùng những thông tin này để gọi đúng tên em và chọn ví dụ vừa sức.
+              {teacher.role} dùng những thông tin này để gọi đúng tên em và chọn ví dụ vừa sức.
             </p>
           </div>
         </div>
@@ -764,7 +764,7 @@ export function SettingsView({ user }: { user: UserPublic }) {
             <div>
               <p className="text-sm font-semibold text-ink">Mục tiêu mỗi ngày</p>
               <p className="mt-0.5 text-xs leading-relaxed text-muted">
-                Em muốn học bao nhiêu bài mỗi ngày? Thầy sẽ nhắc nhẹ trên trang Tiến độ.
+                Em muốn học bao nhiêu bài mỗi ngày? {teacher.role} sẽ nhắc nhẹ trên trang Tiến độ.
               </p>
             </div>
           </div>
@@ -1346,7 +1346,8 @@ export function SettingsView({ user }: { user: UserPublic }) {
       </section>
 
       <p className="text-center text-[11px] text-muted">
-        EduFlow • Học tập theo một lộ trình liền mạch • Thầy Minh đồng hành cùng em mỗi ngày.
+        EduFlow • Học tập theo một lộ trình liền mạch • {teacher.title} đồng hành cùng em mỗi
+        ngày.
       </p>
 
       {/* ───────── Hộp thoại xác nhận xoá ───────── */}
@@ -1354,7 +1355,7 @@ export function SettingsView({ user }: { user: UserPublic }) {
         open={resetOpen}
         onClose={closeReset}
         title="Xoá hồ sơ và bắt đầu lại?"
-        description="Thầy sẽ xoá vĩnh viễn dữ liệu học tập hiện tại của em. Không thể hoàn tác."
+        description={`${teacher.role} sẽ xoá vĩnh viễn dữ liệu học tập hiện tại của em. Không thể hoàn tác.`}
         className="max-w-lg"
       >
         <div className="rounded-2xl border border-danger/25 bg-danger-soft/50 px-3.5 py-3 text-[13px] leading-relaxed text-ink-2">

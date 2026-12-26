@@ -1,5 +1,6 @@
 import { aiChat } from "./ai";
 import { retrieveForAi } from "./qa";
+import type { TeacherChoice } from "./teacher-address";
 import type { AskResponse, Language } from "./types";
 
 export interface AskHistoryTurn {
@@ -14,17 +15,18 @@ export interface AiAnswerOptions {
   keyPoints?: string[];
   history?: AskHistoryTurn[];
   timeoutMs?: number;
+  teacher?: TeacherChoice;
 }
 
 /** Dấu hiệu AI nói không tìm thấy thông tin trong tài liệu. */
 const NO_ANSWER_RE =
-  /(?:thầy\s+)?(?:chưa|không)\s+(?:tìm\s+thấy|thấy|có\s+thông\s+tin|đề\s+cập|nêu|trình\s+bày|đủ\s+thông\s+tin)|không\s+có\s+trong\s+(?:tài\s+liệu|ngữ\s+cảnh)|not\s+found|no\s+(?:such\s+)?information|cannot\s+find|does\s+not\s+(?:mention|contain|cover)/iu;
+  /^(?:(?:thầy|cô)\s+)?(?:chưa|không)\s+(?:tìm\s+thấy|thấy|có\s+thông\s+tin|đề\s+cập|nêu|trình\s+bày|đủ\s+thông\s+tin)|không\s+có\s+trong\s+(?:tài\s+liệu|ngữ\s+cảnh)|not\s+found|no\s+(?:such\s+)?information|cannot\s+find|does\s+not\s+(?:mention|contain|cover)/iu;
 
 function cleanAiAnswer(raw: string): string {
   return raw
     .replace(/^```(?:\w+)?\s*/i, "")
     .replace(/\s*```$/i, "")
-    .replace(/^\s*(?:Thầy Minh|Thầy|Trả lời)\s*:\s*/iu, "")
+    .replace(/^\s*(?:Thầy Minh|Thầy|Cô My|Cô|Trả lời)\s*:\s*/iu, "")
     .replace(/\*\*(.+?)\*\*/g, "$1")
     .replace(/__(.+?)__/g, "$1")
     .replace(/^#{1,6}\s*/gm, "")
@@ -45,6 +47,10 @@ export async function answerQuestionWithAi(
   options: AiAnswerOptions = {},
 ): Promise<AskResponse | null> {
   const lang = options.lang ?? "vi";
+  const isCo = options.teacher === "co";
+  const role = isCo ? "Cô" : "Thầy";
+  const roleLower = isCo ? "cô" : "thầy";
+  const persona = isCo ? "cô My" : "thầy Minh";
   const cleanQuestion = question.replace(/\s+/g, " ").trim();
   if (!cleanQuestion) return null;
 
@@ -52,9 +58,9 @@ export async function answerQuestionWithAi(
   if (!retrieval.context) return null;
 
   const system = [
-    "Bạn là thầy Minh — gia sư tài liệu của EduFlow, nói tiếng Việt tự nhiên, xưng “thầy” và gọi người học là “em”.",
+    `Bạn là ${persona} — gia sư tài liệu của EduFlow, nói tiếng Việt tự nhiên, xưng “${roleLower}” và gọi người học là “em”.`,
     "Chỉ được dùng thông tin trong phần NGỮ CẢNH được cung cấp (trích từ tài liệu người học tải lên). Không dùng kiến thức bên ngoài, không bịa thêm chi tiết, con số hay ví dụ.",
-    "Nếu NGỮ CẢNH không đủ để trả lời, hãy nói rõ: “Thầy chưa tìm thấy thông tin này trong tài liệu.” rồi gợi ý em diễn đạt lại câu hỏi hoặc xem lại bài — không đoán.",
+    `Nếu NGỮ CẢNH không đủ để trả lời, hãy nói rõ: “${role} chưa tìm thấy thông tin này trong tài liệu.” rồi gợi ý em diễn đạt lại câu hỏi hoặc xem lại bài — không đoán.`,
     "Khi dùng thông tin nào từ ngữ cảnh, ghi kèm số trang đúng như trong thẻ [Trang N], dạng “(trang N)”.",
     "Trả lời ngắn gọn, dễ hiểu (2–5 câu hoặc vài gạch đầu dòng), đi thẳng vào câu hỏi; giải thích ngắn thuật ngữ khó nếu cần.",
     "Chỉ trả lời bằng văn bản thuần, không dùng markdown đậm/nghiêng, không nhắc rằng em là AI hay mô hình ngôn ngữ.",
@@ -74,7 +80,7 @@ export async function answerQuestionWithAi(
   if (history.length) {
     parts.push(
       `Hội thoại trước đó:\n${history
-        .map((h) => `${h.role === "user" ? "Em" : "Thầy"}: ${h.text.slice(0, 500)}`)
+        .map((h) => `${h.role === "user" ? "Em" : role}: ${h.text.slice(0, 500)}`)
         .join("\n")}`,
     );
   }

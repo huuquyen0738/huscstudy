@@ -59,7 +59,7 @@ export async function POST(req: Request, { params }: Ctx) {
     return jsonError(
       409,
       "NOT_READY",
-      "Tài liệu này chưa soạn xong (hoặc đang xử lý lại). Em đợi thầy soạn xong rồi phân tích nhé.",
+      "Tài liệu này chưa soạn xong (hoặc đang xử lý lại). Em đợi bài giảng soạn xong rồi phân tích nhé.",
     );
   }
   if (db.chunks.every((c) => c.documentId !== doc.id)) {

@@ -32,9 +32,11 @@ import {
 } from "lucide-react";
 import { DocCover } from "@/components/doc-cover";
 import { Modal } from "@/components/modal";
+import { teacherRole, useTeacherVariant } from "@/components/teacher";
 import { useToast } from "@/components/toast";
 import { emptyDocumentBrief } from "@/lib/brief";
 import { apiGet, apiSend, errorMessage, requestDueRefresh } from "@/lib/client";
+import { adaptTeacherText } from "@/lib/teacher-address";
 import { lessonHref, quizHref } from "@/lib/paths";
 import type {
   DocumentAnalysisDTO,
@@ -55,6 +57,7 @@ const STEPS = [
 export function DocumentView({ initialDetail }: { initialDetail: DocumentDetailDTO }) {
   const router = useRouter();
   const { toast } = useToast();
+  const teacher = teacherRole(useTeacherVariant());
   const [detail, setDetail] = useState(initialDetail);
   const [retrying, setRetrying] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -87,7 +90,7 @@ export function DocumentView({ initialDetail }: { initialDetail: DocumentDetailD
           timer = setTimeout(() => void tick(), 1000);
         } else if (next.document.status === "ready") {
           toast(
-            `Thầy đã soạn xong ${next.lessons.length} bài giảng cho "${next.document.title}"!`,
+            `${teacher.role} đã soạn xong ${next.lessons.length} bài giảng cho "${next.document.title}"!`,
             "success",
           );
           requestDueRefresh();
@@ -124,7 +127,7 @@ export function DocumentView({ initialDetail }: { initialDetail: DocumentDetailD
         brief: emptyDocumentBrief(),
         analysis: null,
       }));
-      toast("Thầy đang thử soạn lại tài liệu này.", "info");
+      toast(`${teacher.role} đang thử soạn lại tài liệu này.`, "info");
     } catch (err) {
       toast(errorMessage(err), "error");
     } finally {
@@ -301,7 +304,7 @@ export function DocumentView({ initialDetail }: { initialDetail: DocumentDetailD
             </span>
             <div className="min-w-0 flex-1">
               <h2 className="font-serif text-xl font-semibold text-ink">
-                Thầy chưa soạn được bài giảng từ tệp này
+                {teacher.role} chưa soạn được bài giảng từ tệp này
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-ink-2">
                 {doc.errorMessage || "Đã có lỗi xảy ra khi đọc tài liệu."}
@@ -401,13 +404,13 @@ export function DocumentView({ initialDetail }: { initialDetail: DocumentDetailD
             <div className="glass-card rounded-[24px] p-5">
               <h3 className="flex items-center gap-2 font-serif text-lg font-semibold text-ink">
                 <Sparkles className="size-4.5 text-accent-hover" aria-hidden />
-                Cách thầy soạn bài
+                Cách {teacher.roleLower} soạn bài
               </h3>
               <ul className="mt-3 space-y-2.5 text-[13px] leading-relaxed text-ink-2">
                 {[
                   "Mỗi bài đi đủ 5 bước: mở đầu, giảng giải, ví dụ, dừng suy nghĩ, tóm tắt.",
                   "Nội dung bám sát câu chữ trong tài liệu, luôn ghi số trang nguồn.",
-                  "Ví dụ thầy tự thêm luôn được ghi rõ “Ví dụ minh hoạ”.",
+                  `Ví dụ ${teacher.roleLower} tự thêm luôn được ghi rõ “Ví dụ minh hoạ”.`,
                   "Cuối bài có 3 câu kiểm tra, giải thích ngay khi em chọn.",
                 ].map((t) => (
                   <li key={t} className="flex items-start gap-2">
@@ -424,8 +427,8 @@ export function DocumentView({ initialDetail }: { initialDetail: DocumentDetailD
                 Học đúng cách
               </h3>
               <p className="mt-2 text-[13px] leading-relaxed text-ink-2">
-                Nghe hết bài giảng rồi làm 3 câu kiểm tra. Câu nào sai, thầy tự nhắc em ôn lại sau
-                1, 3 rồi 7 ngày ở mục Ôn tập.
+                Nghe hết bài giảng rồi làm 3 câu kiểm tra. Câu nào sai, {teacher.roleLower} tự nhắc
+                em ôn lại sau 1, 3 rồi 7 ngày ở mục Ôn tập.
               </p>
               <Link
                 href="/on-tap"
@@ -496,6 +499,7 @@ function BriefCard({
   onToggle: () => void;
 }) {
   const { toast } = useToast();
+  const teacher = teacherRole(useTeacherVariant());
   const [copied, setCopied] = useState(false);
   const { points, stats } = brief;
 
@@ -535,9 +539,9 @@ function BriefCard({
               {docTitle}: gọn còn {points.length} ý trọng tâm
             </h2>
             <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-ink-2">
-              Thầy đã đọc hết {formatCount(stats.sourceWords)} chữ trong tệp, lược bỏ đoạn dài dòng,
-              câu dẫn nhập và ví dụ rườm rà — giữ lại những ý cốt lõi nhất, mỗi ý đều ghi rõ trang
-              nguồn để em tra lại.
+              {teacher.role} đã đọc hết {formatCount(stats.sourceWords)} chữ trong tệp, lược bỏ
+              đoạn dài dòng, câu dẫn nhập và ví dụ rườm rà — giữ lại những ý cốt lõi nhất, mỗi ý
+              đều ghi rõ trang nguồn để em tra lại.
             </p>
           </div>
         </div>
@@ -658,6 +662,8 @@ function AnalysisCard({
   initialAnalysis: DocumentAnalysisDTO | null;
 }) {
   const { toast } = useToast();
+  const teacherVariant = useTeacherVariant();
+  const teacher = teacherRole(teacherVariant);
   const [analysis, setAnalysis] = useState<DocumentAnalysisDTO | null>(initialAnalysis);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -677,7 +683,7 @@ function AnalysisCard({
         toast("AI đã phân tích xong nội dung tài liệu.", "success");
       } else {
         toast(
-          "AI đang tạm bận nên thầy đã trích xuất phân tích từ nội dung tài liệu. Em có thể thử lại sau ít phút.",
+          `AI đang tạm bận nên ${teacher.roleLower} đã trích xuất phân tích từ nội dung tài liệu. Em có thể thử lại sau ít phút.`,
           "info",
         );
       }
@@ -760,7 +766,7 @@ function AnalysisCard({
             AI đang đọc và phân tích tài liệu…
           </p>
           <p className="mt-1 text-xs leading-relaxed text-muted">
-            Thường mất 10–30 giây. Em cứ đợi thầy một chút nhé.
+            Thường mất 10–30 giây. Em cứ đợi {teacher.roleLower} một chút nhé.
           </p>
           <div className="mt-3 space-y-2 animate-pulse" aria-hidden>
             <div className="h-3 w-full rounded-full bg-surface-3" />
@@ -783,8 +789,9 @@ function AnalysisCard({
             <Lightbulb className="mt-0.5 size-4 shrink-0 text-accent-hover" aria-hidden />
             <span>
               {pageCount > 0 ? `Tài liệu có ${pageCount} trang. ` : ""}
-              Bấm “AI phân tích tài liệu” để thầy tóm tắt bố cục, chỉ ra ý trọng tâm và thuật ngữ
-              cần nhớ. Khi AI tạm bận, thầy sẽ dùng bản trích xuất cục bộ thay thế.
+              Bấm “AI phân tích tài liệu” để {teacher.roleLower} tóm tắt bố cục, chỉ ra ý trọng
+              tâm và thuật ngữ cần nhớ. Khi AI tạm bận, {teacher.roleLower} sẽ dùng bản trích xuất
+              cục bộ thay thế.
             </span>
           </p>
         </div>
@@ -891,7 +898,7 @@ function AnalysisCard({
                     {analysis.tips.map((tip, i) => (
                       <li key={i} className="flex items-start gap-2 text-[13px] leading-relaxed text-ink-2">
                         <Check className="mt-0.5 size-3.5 shrink-0 text-brand" strokeWidth={3} aria-hidden />
-                        <span>{tip}</span>
+                        <span>{adaptTeacherText(tip, teacherVariant)}</span>
                       </li>
                     ))}
                   </ul>
@@ -948,6 +955,7 @@ function ProcessingPanel({
   currentStep: number;
   label: string;
 }) {
+  const teacher = teacherRole(useTeacherVariant());
   const [dots, setDots] = useState(".");
   useEffect(() => {
     const id = setInterval(() => setDots((d) => (d.length >= 3 ? "." : d + ".")), 450);
@@ -963,7 +971,7 @@ function ProcessingPanel({
           </span>
           <div>
             <h2 className="font-serif text-xl font-semibold tracking-[-0.01em] text-ink">
-              Thầy đang soạn bài giảng{label ? ` — ${label.replace(/…$/, "")}` : ""}
+              {teacher.role} đang soạn bài giảng{label ? ` — ${label.replace(/…$/, "")}` : ""}
               {dots}
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-muted">

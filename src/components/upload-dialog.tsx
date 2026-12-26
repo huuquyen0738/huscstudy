@@ -9,6 +9,7 @@ import {
   UploadCloud,
   X,
 } from "lucide-react";
+import { teacherRole, useTeacherVariant } from "@/components/teacher";
 import { ACCEPT_ATTR, SUPPORTED_EXTENSIONS } from "@/lib/constants";
 import { ensureStaticApi } from "@/lib/static-client";
 import type { DocumentSummaryDTO } from "@/lib/types";
@@ -96,6 +97,7 @@ function UploadDialogInner({
   onUploaded,
   maxFileMb,
 }: UploadDialogProps) {
+  const teacher = teacherRole(useTeacherVariant());
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState("");
   const [dragOver, setDragOver] = useState(false);
@@ -201,7 +203,7 @@ function UploadDialogInner({
                 Tải tài liệu lên
               </h2>
               <p className="mt-0.5 text-[13px] text-muted">
-                Thầy sẽ đọc và soạn bài giảng trong khoảng 15–30 giây.
+                {teacher.role} sẽ đọc và soạn bài giảng trong khoảng 15–30 giây.
               </p>
             </div>
           </div>
@@ -309,7 +311,7 @@ function UploadDialogInner({
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-ink">{file.name}</p>
                   <p className="mt-0.5 text-xs text-muted">
-                    {formatBytes(file.size)} • Sẵn sàng để thầy đọc
+                    {formatBytes(file.size)} • Sẵn sàng để {teacher.roleLower} đọc
                   </p>
                 </div>
                 <button
@@ -357,7 +359,7 @@ function UploadDialogInner({
                   value={title}
                   disabled={uploading}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Để trống, thầy sẽ tự đặt tên theo tệp"
+                  placeholder={`Để trống, ${teacher.roleLower} sẽ tự đặt tên theo tệp`}
                   className="mt-1.5 h-11 w-full rounded-xl border border-line bg-surface px-3.5 text-sm outline-none transition placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/10 disabled:opacity-60"
                 />
               </div>
@@ -372,7 +374,7 @@ function UploadDialogInner({
                   <Loader2 className="size-4 animate-spin text-brand" aria-hidden />
                   {stage === "uploading"
                     ? `Đang tải tệp lên máy chủ… ${percent}%`
-                    : "Đã nhận tệp — thầy đang mở lớp cho em…"}
+                    : `Đã nhận tệp — ${teacher.roleLower} đang mở lớp cho em…`}
                 </span>
               </div>
               <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-surface-3">
@@ -422,7 +424,7 @@ function UploadDialogInner({
                 ) : (
                   <UploadCloud className="size-4" aria-hidden />
                 )}
-                {stage === "processing" ? "Đang gửi…" : "Thầy soạn bài giảng"}
+                {stage === "processing" ? "Đang gửi…" : `${teacher.role} soạn bài giảng`}
               </button>
             </div>
           </div>

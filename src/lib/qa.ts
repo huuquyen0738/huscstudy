@@ -1,3 +1,4 @@
+import type { TeacherChoice } from "./teacher-address";
 import { cleanInlineText, foldVietnamese, isStopword, splitSentences, tokenize } from "./text";
 import type { AskResponse, Language } from "./types";
 
@@ -38,7 +39,10 @@ export function answerFromPages(
   question: string,
   pages: { page: number; text: string }[],
   lang: Language = "vi",
+  teacher: TeacherChoice = "thay",
 ): AskResponse {
+  const role = teacher === "co" ? "Cô" : "Thầy";
+  const roleLower = teacher === "co" ? "cô" : "thầy";
   const cleanQuestion = cleanInlineText(question).slice(0, 400);
   const qRaw = tokenize(cleanQuestion).filter((w) => w.length >= 2 && !isStopword(w, lang));
   const qTokens = [...new Set(qRaw.map((w) => foldVietnamese(w)))];
@@ -59,8 +63,7 @@ export function answerFromPages(
           refused: true,
         }
       : {
-          answer:
-            "Thầy chưa tìm thấy thông tin này trong tài liệu đã tải lên. Em thử diễn đạt lại câu hỏi bằng những từ khóa xuất hiện trong bài, hoặc mở phần Nội dung để xem lại nhé.",
+          answer: `${role} chưa tìm thấy thông tin này trong tài liệu đã tải lên. Em thử diễn đạt lại câu hỏi bằng những từ khóa xuất hiện trong bài, hoặc mở phần Nội dung để xem lại nhé.`,
           pages: [],
           grounded: false,
           source: "local",
@@ -76,8 +79,7 @@ export function answerFromPages(
           source: "local",
         }
       : {
-          answer:
-            "Em hãy hỏi thầy một câu cụ thể về nội dung tài liệu nhé, ví dụ: “Tế bào nhân sơ là gì?” hoặc “Vì sao tế bào nhân sơ trao đổi chất nhanh?”.",
+          answer: `Em hãy hỏi ${roleLower} một câu cụ thể về nội dung tài liệu nhé, ví dụ: “Tế bào nhân sơ là gì?” hoặc “Vì sao tế bào nhân sơ trao đổi chất nhanh?”.`,
           pages: [],
           grounded: false,
           source: "local",
@@ -165,7 +167,7 @@ export function answerFromPages(
     const lead =
       coverage >= 0.5
         ? `Theo tài liệu (trang ${pageText}): `
-        : `Thầy tìm thấy một phần thông tin liên quan trong tài liệu (trang ${pageText}), có thể chưa trả lời trọn câu hỏi của em: `;
+        : `${role} tìm thấy một phần thông tin liên quan trong tài liệu (trang ${pageText}), có thể chưa trả lời trọn câu hỏi của em: `;
     answer = `${lead}${joined}`;
     if (coverage < 0.5) {
       const missing = qTokens

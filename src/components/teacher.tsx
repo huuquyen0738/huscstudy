@@ -1,10 +1,19 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useSyncExternalStore } from "react";
+import { getPreferredVoice, subscribePrefs } from "@/lib/client";
 import { cn } from "@/lib/utils";
 
 export type TeacherGesture = "rest" | "point" | "wave" | "open" | "think";
 export type TeacherVariant = "thay" | "co";
+
+const getServerVoice = (): TeacherVariant => "thay";
+
+/** Giáo viên người học đang chọn trên trình duyệt (thầy Minh mặc định / cô My). */
+export function useTeacherVariant(): TeacherVariant {
+  const voice = useSyncExternalStore(subscribePrefs, getPreferredVoice, getServerVoice);
+  return voice === "co" ? "co" : "thay";
+}
 
 /**
  * Góc xoay cánh tay quanh khớp vai cho từng cử chỉ.

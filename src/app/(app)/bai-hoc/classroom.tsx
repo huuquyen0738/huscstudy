@@ -1,6 +1,14 @@
 "use client";
 
-import { memo, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -43,6 +51,7 @@ import {
 import { LEVEL_COOKIE } from "@/lib/constants";
 import { docHref, lessonHref, quizHref } from "@/lib/paths";
 import { LEVEL_LABELS, PHASE_LABELS, estimateDuration } from "@/lib/speech";
+import { adaptSentence, adaptSentences, adaptTeacherText } from "@/lib/teacher-address";
 import { resolveSpeech, speechUrls, type ResolvedSpeech } from "@/lib/tts-url";
 import { isVoiceConfigActive, readVoiceConfig } from "@/lib/voice-client";
 import type { BoardKind, LessonDetailDTO, Level, NoteDTO } from "@/lib/types";
@@ -132,12 +141,15 @@ export function Classroom({
   const [noteSignal, setNoteSignal] = useState(0);
   const [reportOpen, setReportOpen] = useState(false);
 
-  const sentences = lesson.sentences;
-  const currentSentence = sentences[currentIndex] ?? sentences[0] ?? null;
-  const lectureDone = lesson.progress.lectureCompleted || finished;
   // Đổi giữa thầy Minh và cô My: đổi cả nhân vật, lời xưng hô trên giao diện lẫn giọng đọc.
   const teacherVariant: TeacherVariant = voice === "co" ? "co" : "thay";
   const teacher = teacherRole(teacherVariant);
+  const sentences = useMemo(
+    () => adaptSentences(lesson.sentences, teacherVariant),
+    [lesson.sentences, teacherVariant],
+  );
+  const currentSentence = sentences[currentIndex] ?? sentences[0] ?? null;
+  const lectureDone = lesson.progress.lectureCompleted || finished;
 
   /* ─────────────────────────── Refs cho bộ phát ─────────────────────────── */
 
@@ -383,8 +395,9 @@ export function Classroom({
           /* bỏ qua */
         }
       }
-      const s = sentencesRef.current[index];
-      if (!s) return;
+      const raw = sentencesRef.current[index];
+      if (!raw) return;
+      const s = adaptSentence(raw, voiceRef.current === "co" ? "co" : "thay");
 
       const currentRate = rateRef.current;
       const totalMs = Math.max(800, (estimateDuration(s.text) / currentRate) * 1000);
@@ -489,8 +502,9 @@ export function Classroom({
   const prefetchNext = useCallback(
     (index: number, voiceChoice: PreferredVoice, lang: string) => {
       discardPrefetch();
-      const next = sentencesRef.current[index + 1];
-      if (!next) return;
+      const nextRaw = sentencesRef.current[index + 1];
+      if (!nextRaw) return;
+      const next = adaptSentence(nextRaw, voiceChoice === "co" ? "co" : "thay");
       const customActive = typeof window !== "undefined" && isVoiceConfigActive(readVoiceConfig());
       if (customActive) {
         const promise = resolveSpeech(next.text, voiceChoice, lang);
@@ -559,8 +573,8 @@ export function Classroom({
 
   const startSentence = useCallback(
     (index: number) => {
-      const s = sentencesRef.current[index];
-      if (!s) return;
+      const raw = sentencesRef.current[index];
+      if (!raw) return;
       const token = ++tokenRef.current;
       clearRaf();
       clearWatchdog();
@@ -580,6 +594,7 @@ export function Classroom({
       persistIndex(index);
 
       const voiceChoice = voiceRef.current;
+      const s = adaptSentence(raw, voiceChoice === "co" ? "co" : "thay");
       const lang = langRef.current;
       chunkIdxRef.current = 0;
 
@@ -1617,10 +1632,11 @@ export function Classroom({
             onTabChange={handleTabChange}
             noteSignal={noteSignal}
             onJump={handlePanelJump}
+            teacherVariant={teacherVariant}
           />
           <p className="flex items-start gap-2 rounded-2xl border border-line bg-surface/60 px-4 py-3 text-[11px] leading-relaxed text-muted">
             <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-            <span>{lesson.disclaimer}</span>
+            <span>{adaptTeacherText(lesson.disclaimer, teacherVariant)}</span>
           </p>
         </div>
 
@@ -1632,6 +1648,7 @@ export function Classroom({
         onClose={closeReport}
         lessonId={lesson.id}
         sentence={currentSentence}
+        teacherVariant={teacherVariant}
       />
     </div>
   );

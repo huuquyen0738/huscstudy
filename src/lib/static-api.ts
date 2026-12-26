@@ -21,6 +21,7 @@ import { createSampleLibraryFor } from "./seed";
 import { computeStats } from "./stats";
 import * as store from "./static-store";
 import { validateSurvey } from "./survey";
+import { normalizeTeacherChoice } from "./teacher-address";
 import { titleFromFilename } from "./text";
 import type {
   Attempt,
@@ -587,7 +588,7 @@ async function handleDocumentItem(req: Request, method: string, id: string, acti
       return fail(
         409,
         "NOT_READY",
-        "Tài liệu này chưa soạn xong (hoặc đang xử lý lại). Em đợi thầy soạn xong rồi phân tích nhé.",
+        "Tài liệu này chưa soạn xong (hoặc đang xử lý lại). Em đợi bài giảng soạn xong rồi phân tích nhé.",
       );
     }
     if (db.chunks.every((c) => c.documentId !== doc.id)) {
@@ -722,12 +723,14 @@ async function handleLesson(req: Request, method: string, id: string, action: st
     if (question.length < 3) {
       return fail(422, "VALIDATION", "Em hãy nhập câu hỏi dài hơn một chút (ít nhất 3 ký tự) nhé.");
     }
+    const teacher = normalizeTeacherChoice(body?.teacher);
+    const roleLower = teacher === "co" ? "cô" : "thầy";
     const chunks = db.chunks
       .filter((c) => c.documentId === owned.doc.id)
       .sort((a, b) => a.page - b.page);
     if (chunks.length === 0) {
       return ok({
-        answer: "Tài liệu này chưa có nội dung văn bản để thầy tra cứu. Em hãy xem lại bài giảng hoặc tải tài liệu khác nhé.",
+        answer: `Tài liệu này chưa có nội dung văn bản để ${roleLower} tra cứu. Em hãy xem lại bài giảng hoặc tải tài liệu khác nhé.`,
         pages: [],
         grounded: false,
         source: "local",
@@ -741,9 +744,10 @@ async function handleLesson(req: Request, method: string, id: string, action: st
       docTitle: owned.doc.title,
       keyPoints: owned.lesson.keyPoints,
       history,
+      teacher,
     });
     if (aiAnswer) return ok(aiAnswer);
-    return ok(answerFromPages(question, pages, owned.doc.language));
+    return ok(answerFromPages(question, pages, owned.doc.language, teacher));
   }
 
   return fail(404, "NOT_FOUND", "Không tìm thấy API.");

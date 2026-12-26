@@ -2,6 +2,7 @@ import { asString, jsonError, jsonOk, readJsonBody } from "@/lib/api";
 import { answerFromPages, pagesFromChunks } from "@/lib/qa";
 import { answerQuestionWithAi, type AskHistoryTurn } from "@/lib/qa-ai";
 import { findOwnedLesson, requireProfile } from "@/lib/route-helpers";
+import { normalizeTeacherChoice } from "@/lib/teacher-address";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,7 @@ function parseHistory(value: unknown): AskHistoryTurn[] {
   return out;
 }
 
-/** Hỏi thầy: ưu tiên AI trả lời bám sát tài liệu (kèm trang trích dẫn), dự phòng bộ trả lời cục bộ. */
+/** Hỏi giáo viên: ưu tiên AI trả lời bám sát tài liệu (kèm trang trích dẫn), dự phòng bộ trả lời cục bộ. */
 export async function POST(req: Request, { params }: Ctx) {
   const guard = await requireProfile();
   if (!guard.ok) return guard.response;
@@ -34,13 +35,15 @@ export async function POST(req: Request, { params }: Ctx) {
   if (question.length < 3) {
     return jsonError(422, "VALIDATION", "Em hãy nhập câu hỏi dài hơn một chút (ít nhất 3 ký tự) nhé.");
   }
+  const teacher = normalizeTeacherChoice(body?.teacher);
+  const roleLower = teacher === "co" ? "cô" : "thầy";
 
   const chunks = db.chunks
     .filter((c) => c.documentId === owned.doc.id)
     .sort((a, b) => a.page - b.page);
   if (chunks.length === 0) {
     return jsonOk({
-      answer: "Tài liệu này chưa có nội dung văn bản để thầy tra cứu. Em hãy xem lại bài giảng hoặc tải tài liệu khác nhé.",
+      answer: `Tài liệu này chưa có nội dung văn bản để ${roleLower} tra cứu. Em hãy xem lại bài giảng hoặc tải tài liệu khác nhé.`,
       pages: [],
       grounded: false,
       source: "local",
@@ -56,9 +59,10 @@ export async function POST(req: Request, { params }: Ctx) {
     docTitle: owned.doc.title,
     keyPoints: owned.lesson.keyPoints,
     history,
+    teacher,
   });
   if (aiAnswer) return jsonOk(aiAnswer);
 
-  const response = answerFromPages(question, pages, owned.doc.language);
+  const response = answerFromPages(question, pages, owned.doc.language, teacher);
   return jsonOk(response);
 }

@@ -23,6 +23,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useToast } from "@/components/toast";
+import { teacherRole, useTeacherVariant } from "@/components/teacher";
 import { apiGet, apiSend, errorMessage, requestDueRefresh } from "@/lib/client";
 import type { QuizAttemptResult, TodayReviewDTO, TodayReviewsDTO } from "@/lib/types";
 import { cn, uid } from "@/lib/utils";
@@ -64,6 +65,7 @@ const SCHEDULE_CARDS: { interval: 1 | 3 | 7; title: string; note: string; tone: 
  */
 export function ReviewView({ initialData }: { initialData: TodayReviewsDTO }) {
   const { toast } = useToast();
+  const teacher = teacherRole(useTeacherVariant());
   const [phase, setPhase] = useState<Phase>(
     initialData.reviews.length > 0 ? "review" : "empty",
   );
@@ -259,8 +261,9 @@ export function ReviewView({ initialData }: { initialData: TodayReviewsDTO }) {
               Hôm nay em không có câu nào đến hạn ôn
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-2">
-              Thầy chỉ hẹn ôn lại những câu em từng làm sai. Khi em làm bài kiểm tra mà sai câu nào,
-              câu đó sẽ tự xuất hiện ở đây sau 1 ngày — rồi 3 ngày, 7 ngày nếu em nhớ đúng.
+              {teacher.role} chỉ hẹn ôn lại những câu em từng làm sai. Khi em làm bài kiểm tra mà
+              sai câu nào, câu đó sẽ tự xuất hiện ở đây sau 1 ngày — rồi 3 ngày, 7 ngày nếu em nhớ
+              đúng.
             </p>
             <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
               <Link
@@ -304,10 +307,10 @@ export function ReviewView({ initialData }: { initialData: TodayReviewsDTO }) {
         : "Xong phiên ôn hôm nay — mình cố thêm nhé!";
     const sub =
       stats.mastered > 0 && stats.scheduled === 0
-        ? `Em đã thuộc hẳn ${stats.mastered} câu, thầy gỡ khỏi lịch ôn rồi. Giỏi lắm!`
+        ? `Em đã thuộc hẳn ${stats.mastered} câu, ${teacher.roleLower} gỡ khỏi lịch ôn rồi. Giỏi lắm!`
         : stats.wrong > 0
           ? `${stats.wrong} câu chưa đúng sẽ quay lại vào ngày mai theo chu kỳ 1 ngày. Em nhớ xem lại phần giải thích trước khi ôn nhé.`
-          : "Những câu đúng đã được thầy giãn lịch ôn ra xa hơn. Em cứ học bình thường, đúng hẹn mình gặp lại.";
+          : `Những câu đúng đã được ${teacher.roleLower} giãn lịch ôn ra xa hơn. Em cứ học bình thường, đúng hẹn mình gặp lại.`;
 
     return (
       <div className="mx-auto max-w-2xl space-y-4">
@@ -620,7 +623,7 @@ export function ReviewView({ initialData }: { initialData: TodayReviewsDTO }) {
               <div className="rounded-2xl border border-line bg-surface-2/70 px-4 py-3.5">
                 <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-brand">
                   <Lightbulb className="size-3.5" aria-hidden />
-                  Thầy giải thích
+                  {teacher.role} giải thích
                 </p>
                 <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{result.explanation}</p>
                 <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] font-semibold text-muted">
@@ -634,16 +637,16 @@ export function ReviewView({ initialData }: { initialData: TodayReviewsDTO }) {
                 <div className="flex items-start gap-2.5 rounded-2xl border border-success/30 bg-success-soft/70 px-3.5 py-3 text-[13px] leading-relaxed text-ink-2">
                   <Sparkles className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
                   <span>
-                    <span className="font-semibold text-ink">Em đã thuộc câu này!</span> Thầy gỡ
-                    câu hỏi khỏi lịch ôn — em không cần trả lời lại nữa.
+                    <span className="font-semibold text-ink">Em đã thuộc câu này!</span>{" "}
+                    {teacher.role} gỡ câu hỏi khỏi lịch ôn — em không cần trả lời lại nữa.
                   </span>
                 </div>
               ) : result.correct && result.nextInterval ? (
                 <div className="flex items-start gap-2.5 rounded-2xl border border-brand/25 bg-brand-soft/70 px-3.5 py-3 text-[13px] leading-relaxed text-ink-2">
                   <CalendarClock className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
                   <span>
-                    <span className="font-semibold text-ink">Em nhớ tốt lắm!</span> Thầy hẹn em ôn
-                    lại câu này sau{" "}
+                    <span className="font-semibold text-ink">Em nhớ tốt lắm!</span>{" "}
+                    {teacher.role} hẹn em ôn lại câu này sau{" "}
                     <span className="font-semibold text-ink">
                       {INTERVAL_LABEL[result.nextInterval]}
                     </span>{" "}
@@ -654,8 +657,8 @@ export function ReviewView({ initialData }: { initialData: TodayReviewsDTO }) {
                 <div className="flex items-start gap-2.5 rounded-2xl border border-accent/35 bg-accent-soft/60 px-3.5 py-3 text-[13px] leading-relaxed text-ink-2">
                   <RotateCcw className="mt-0.5 size-4 shrink-0 text-accent-hover" aria-hidden />
                   <span>
-                    <span className="font-semibold text-ink">Chưa sao cả!</span> Thầy đặt lại lịch
-                    ôn câu này sau{" "}
+                    <span className="font-semibold text-ink">Chưa sao cả!</span>{" "}
+                    {teacher.role} đặt lại lịch ôn câu này sau{" "}
                     <span className="font-semibold text-ink">1 ngày</span>. Em đọc kỹ lời giải bên
                     trên, mai mình gặp lại nhé.
                   </span>
@@ -698,6 +701,7 @@ export function ReviewView({ initialData }: { initialData: TodayReviewsDTO }) {
 }
 
 function ReviewHeader() {
+  const teacher = teacherRole(useTeacherVariant());
   return (
     <header>
       <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-brand">
@@ -709,7 +713,7 @@ function ReviewHeader() {
       </h1>
       <p className="mt-2 max-w-2xl text-[0.95rem] leading-relaxed text-ink-2">
         Những câu em từng làm sai sẽ quay lại đúng lúc: sau 1 ngày, 3 ngày rồi 7 ngày. Trả lời
-        đúng liên tiếp, thầy gỡ câu đó khỏi lịch ôn.
+        đúng liên tiếp, {teacher.roleLower} gỡ câu đó khỏi lịch ôn.
       </p>
     </header>
   );

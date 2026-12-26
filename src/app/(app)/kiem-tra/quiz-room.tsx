@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -20,7 +20,15 @@ import {
   XCircle,
 } from "lucide-react";
 import { useToast } from "@/components/toast";
-import { apiSend, errorMessage, requestDueRefresh } from "@/lib/client";
+import { teacherRole, type TeacherVariant } from "@/components/teacher";
+import {
+  apiSend,
+  errorMessage,
+  getPreferredVoice,
+  requestDueRefresh,
+  subscribePrefs,
+  type PreferredVoice,
+} from "@/lib/client";
 import { lessonHref } from "@/lib/paths";
 import type { PublicQuestion, QuizAttemptResult, QuizPayload } from "@/lib/types";
 import { cn, uid } from "@/lib/utils";
@@ -32,6 +40,7 @@ interface AnswerState {
 }
 
 const OPTION_LETTERS = ["A", "B", "C", "D", "E", "F"];
+const getServerVoice = (): PreferredVoice => "thay";
 
 /**
  * Phòng kiểm tra cuối bài: mỗi lần một câu trắc nghiệm, chấm ngay khi nộp,
@@ -40,6 +49,13 @@ const OPTION_LETTERS = ["A", "B", "C", "D", "E", "F"];
 export function QuizRoom({ initialQuiz }: { initialQuiz: QuizPayload }) {
   const { toast } = useToast();
   const { lesson, questions } = initialQuiz;
+  const voice = useSyncExternalStore<PreferredVoice>(
+    subscribePrefs,
+    getPreferredVoice,
+    getServerVoice,
+  );
+  const teacherVariant: TeacherVariant = voice === "co" ? "co" : "thay";
+  const teacher = teacherRole(teacherVariant);
 
   const [index, setIndex] = useState(0);
   const [roundId, setRoundId] = useState(() => `round_${Date.now().toString(36)}_${uid("r").slice(2)}`);
@@ -185,12 +201,12 @@ export function QuizRoom({ initialQuiz }: { initialQuiz: QuizPayload }) {
           ? "Em làm tốt lắm!"
           : correct >= 1
             ? "Khá lắm, mình cùng ôn thêm nhé!"
-            : "Đừng lo, thầy sẽ nhắc em ôn lại!";
+            : `Đừng lo, ${teacher.roleLower} sẽ nhắc em ôn lại!`;
     const sub =
       correct === total
-        ? "Em đã nắm chắc nội dung bài này. Thầy tự hào về em!"
+        ? `Em đã nắm chắc nội dung bài này. ${teacher.role} tự hào về em!`
         : wrong > 0
-          ? `${wrong} câu chưa đúng đã được thầy xếp vào lịch ôn tập sau 1 ngày. Ôn đúng hẹn, em sẽ nhớ lâu hơn hẳn.`
+          ? `${wrong} câu chưa đúng đã được ${teacher.roleLower} xếp vào lịch ôn tập sau 1 ngày. Ôn đúng hẹn, em sẽ nhớ lâu hơn hẳn.`
           : "Em xem lại phần giải thích rồi thử làm lại một lượt nhé.";
 
     return (
@@ -313,8 +329,8 @@ export function QuizRoom({ initialQuiz }: { initialQuiz: QuizPayload }) {
                 <CalendarClock className="mt-0.5 size-4 shrink-0 text-accent-hover" aria-hidden />
                 <span>
                   <span className="font-semibold text-ink">Lịch ôn tập:</span> {wrong} câu sai sẽ
-                  quay lại ở mục Ôn tập sau 1 ngày. Trả lời đúng, thầy giãn lịch thành 3 ngày rồi 7
-                  ngày — sau đó em coi như đã thuộc hẳn.
+                  quay lại ở mục Ôn tập sau 1 ngày. Trả lời đúng, {teacher.roleLower} giãn lịch
+                  thành 3 ngày rồi 7 ngày — sau đó em coi như đã thuộc hẳn.
                 </span>
               </div>
             ) : (
@@ -403,8 +419,8 @@ export function QuizRoom({ initialQuiz }: { initialQuiz: QuizPayload }) {
         <div className="flex items-start gap-2.5 rounded-2xl border border-accent/35 bg-accent-soft/70 px-4 py-3 text-[13px] leading-relaxed text-ink-2">
           <Info className="mt-0.5 size-4 shrink-0 text-accent-hover" aria-hidden />
           <span>
-            Em chưa nghe hết bài giảng. Vẫn làm kiểm tra được nhé, nhưng nghe thầy giảng trước rồi
-            làm sẽ dễ hơn nhiều.{" "}
+            Em chưa nghe hết bài giảng. Vẫn làm kiểm tra được nhé, nhưng nghe {teacher.roleLower}{" "}
+            giảng trước rồi làm sẽ dễ hơn nhiều.{" "}
             <Link href={lessonHref(lesson.id)} className="font-semibold text-brand underline-offset-2 hover:underline">
               Quay lại nghe giảng
             </Link>
@@ -559,8 +575,8 @@ export function QuizRoom({ initialQuiz }: { initialQuiz: QuizPayload }) {
           {!submitted ? (
             <div className="mt-5 flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-xs leading-relaxed text-muted">
-                Chọn một đáp án em thấy đúng nhất rồi bấm kiểm tra. Thầy giải thích ngay, không
-                giới hạn thời gian.
+                Chọn một đáp án em thấy đúng nhất rồi bấm kiểm tra. {teacher.role} giải thích ngay,
+                không giới hạn thời gian.
               </p>
               <button
                 type="button"
@@ -634,7 +650,7 @@ export function QuizRoom({ initialQuiz }: { initialQuiz: QuizPayload }) {
               <div className="rounded-2xl border border-line bg-surface-2/70 px-4 py-3.5">
                 <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-brand">
                   <Lightbulb className="size-3.5" aria-hidden />
-                  Thầy giải thích
+                  {teacher.role} giải thích
                 </p>
                 <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{result.explanation}</p>
                 <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] font-semibold text-muted">
@@ -647,8 +663,10 @@ export function QuizRoom({ initialQuiz }: { initialQuiz: QuizPayload }) {
                 <div className="flex items-start gap-2.5 rounded-2xl border border-accent/35 bg-accent-soft/60 px-3.5 py-3 text-[13px] leading-relaxed text-ink-2">
                   <CalendarClock className="mt-0.5 size-4 shrink-0 text-accent-hover" aria-hidden />
                   <span>
-                    Câu này đã được thầy xếp vào <span className="font-semibold text-ink">lịch ôn tập sau 1 ngày</span>.
-                    Em trả lời đúng ở mục Ôn tập, thầy sẽ giãn lịch thành 3 ngày rồi 7 ngày.
+                    Câu này đã được {teacher.roleLower} xếp vào{" "}
+                    <span className="font-semibold text-ink">lịch ôn tập sau 1 ngày</span>. Em trả
+                    lời đúng ở mục Ôn tập, {teacher.roleLower} sẽ giãn lịch thành 3 ngày rồi 7
+                    ngày.
                   </span>
                 </div>
               ) : null}
@@ -693,7 +711,7 @@ export function QuizRoom({ initialQuiz }: { initialQuiz: QuizPayload }) {
               <span className="font-semibold text-ink-2">Gợi ý ôn nhanh:</span> {lesson.keyPoints[0]}
             </>
           ) : (
-            "Câu hỏi được soạn bám sát nội dung tài liệu. Em làm sai không sao — thầy sẽ nhắc em ôn lại đúng lúc."
+            `Câu hỏi được soạn bám sát nội dung tài liệu. Em làm sai không sao — ${teacher.roleLower} sẽ nhắc em ôn lại đúng lúc.`
           )}
         </span>
       </p>

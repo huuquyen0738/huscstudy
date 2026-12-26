@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { Modal } from "@/components/modal";
+import { teacherRole, useTeacherVariant } from "@/components/teacher";
 import { useToast } from "@/components/toast";
 import { apiGet, apiSend, errorMessage, openUploadDialog, requestDueRefresh } from "@/lib/client";
 import type { DocumentSummaryDTO } from "@/lib/types";
@@ -39,6 +40,7 @@ export function LibraryView({
 }) {
   const router = useRouter();
   const { toast } = useToast();
+  const teacher = teacherRole(useTeacherVariant());
   const [docs, setDocs] = useState(initialDocs);
   const [filter, setFilter] = useState<FilterKey>("all");
   const [query, setQuery] = useState("");
@@ -85,7 +87,10 @@ export function LibraryView({
         for (const d of data.documents) {
           const before = prevStatusRef.current.get(d.id);
           if (before === "processing" && d.status === "ready") {
-            toast(`Thầy đã soạn xong "${d.title}" — ${d.lessonCount} bài giảng sẵn sàng!`, "success");
+            toast(
+              `${teacher.role} đã soạn xong "${d.title}" — ${d.lessonCount} bài giảng sẵn sàng!`,
+              "success",
+            );
             requestDueRefresh();
           } else if (before === "processing" && d.status === "error") {
             toast(d.errorMessage || "Có tài liệu chưa soạn được bài giảng.", "error");
@@ -209,7 +214,7 @@ export function LibraryView({
       );
       setDocs((prev) => prev.map((d) => (d.id === doc.id ? data.document : d)));
       prevStatusRef.current.set(doc.id, "processing");
-      toast("Thầy đang thử soạn lại tài liệu này.", "info");
+      toast(`${teacher.role} đang thử soạn lại tài liệu này.`, "info");
     } catch (err) {
       toast(errorMessage(err), "error");
     } finally {
@@ -238,8 +243,8 @@ export function LibraryView({
                 Lớp học đã sẵn sàng, {userName.split(" ").slice(-1)[0]} ơi!
               </p>
               <p className="mt-1 text-sm leading-relaxed text-ink-2">
-                Thầy đã tặng em 2 tài liệu mẫu có bài giảng sẵn. Em có thể học thử ngay, hoặc tải
-                tài liệu của riêng mình lên để thầy soạn bài mới.
+                {teacher.role} đã tặng em 2 tài liệu mẫu có bài giảng sẵn. Em có thể học thử ngay,
+                hoặc tải tài liệu của riêng mình lên để {teacher.roleLower} soạn bài mới.
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
@@ -281,8 +286,8 @@ export function LibraryView({
             Thư viện của em
           </h1>
           <p className="mt-2 max-w-2xl text-[0.95rem] leading-relaxed text-ink-2">
-            Mỗi tài liệu là một khóa học nhỏ: thầy soạn bài giảng 5 bước, câu hỏi kiểm tra và lịch
-            ôn tập riêng cho từng phần.
+            Mỗi tài liệu là một khóa học nhỏ: {teacher.roleLower} soạn bài giảng 5 bước, câu hỏi
+            kiểm tra và lịch ôn tập riêng cho từng phần.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -315,7 +320,7 @@ export function LibraryView({
             icon: BookOpen,
             label: "Bài giảng",
             value: totals.lessons,
-            hint: "Thầy đã soạn",
+            hint: `${teacher.role} đã soạn`,
             tone: "bg-accent-soft text-accent-hover",
           },
           {
@@ -329,7 +334,7 @@ export function LibraryView({
             icon: Loader2,
             label: "Đang soạn",
             value: counts.processing,
-            hint: counts.processing ? "Thầy đang đọc tài liệu" : "Không có tài liệu chờ",
+            hint: counts.processing ? `${teacher.role} đang đọc tài liệu` : "Không có tài liệu chờ",
             tone: "bg-surface-3 text-ink-2",
             spin: counts.processing > 0,
           },
@@ -573,6 +578,7 @@ export function LibraryView({
 }
 
 function EmptyLibrary() {
+  const teacher = teacherRole(useTeacherVariant());
   return (
     <div className="relative overflow-hidden rounded-[28px] border border-dashed border-line-strong bg-surface/70 px-6 py-14 text-center sm:py-16">
       <div className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-accent/15 blur-3xl" aria-hidden />
@@ -585,8 +591,9 @@ function EmptyLibrary() {
           Thư viện đang trống
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-ink-2">
-          Tải lên tài liệu đầu tiên — một chương sách, đề cương ôn thi hay slide bài giảng — thầy
-          sẽ đọc và soạn thành các bài học ngắn có bảng phấn, câu hỏi kiểm tra và lịch ôn tập.
+          Tải lên tài liệu đầu tiên — một chương sách, đề cương ôn thi hay slide bài giảng —{" "}
+          {teacher.roleLower} sẽ đọc và soạn thành các bài học ngắn có bảng phấn, câu hỏi kiểm tra
+          và lịch ôn tập.
         </p>
         <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
           <button
