@@ -158,7 +158,7 @@ function providerConfig(provider: Exclude<ServerTtsProvider, "google">): Provide
     }
     case "elevenlabs": {
       const key = env("ELEVENLABS_API_KEY") || env("TTS_ELEVENLABS_KEY");
-      return key ? { key, model: env("ELEVENLABS_MODEL") || "eleven_multilingual_v2" } : null;
+      return key ? { key, model: env("ELEVENLABS_MODEL") || "eleven_turbo_v2_5" } : null;
     }
     case "fpt": {
       const key = env("FPT_API_KEY") || env("TTS_FPT_KEY");
@@ -472,7 +472,7 @@ async function callProvider(
         audio: await synthesizeElevenLabs(
           text,
           voiceName,
-          config.model || "eleven_multilingual_v2",
+          config.model || "eleven_turbo_v2_5",
           config.key,
         ),
         voiceName,

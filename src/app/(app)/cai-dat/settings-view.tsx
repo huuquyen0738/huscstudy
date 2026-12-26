@@ -49,6 +49,9 @@ import { resolveSpeech } from "@/lib/tts-url";
 import {
   clearVoiceConfig,
   DEFAULT_VOICE_CONFIG,
+  ELEVENLABS_VI_MODEL,
+  ELEVENLABS_VI_PRESETS,
+  installVietnameseElevenLabsVoices,
   isVoiceConfigActive,
   readVoiceConfig,
   saveVoiceConfig,
@@ -62,7 +65,7 @@ import { cn } from "@/lib/utils";
 const VOICE_PROVIDER_OPTIONS: { value: ClientVoiceProvider; label: string; hint: string }[] = [
   { value: "auto", label: "Mặc định", hint: "Giọng có sẵn (máy chủ / Google TTS)" },
   { value: "openai", label: "OpenAI", hint: "gpt-4o-mini-tts — tự nhiên, giàu cảm xúc" },
-  { value: "elevenlabs", label: "ElevenLabs", hint: "Giọng đọc truyền cảm, tự nhiên" },
+  { value: "elevenlabs", label: "ElevenLabs", hint: "Giọng Việt tự nhiên — tự cài khi lưu" },
   { value: "gcloud", label: "Google Cloud", hint: "vi-VN-Neural2 — giọng miền Bắc rõ ràng" },
   { value: "azure", label: "Azure Speech", hint: "vi-VN-NamMinh / HoaiMy — ấm áp" },
 ];
@@ -101,6 +104,26 @@ function profileSubtitle(user: Pick<UserPublic, "learnerType" | "grade" | "major
     return user.major ? `${user.grade} • ${user.major}` : user.grade;
   }
   return user.grade;
+}
+
+function withVietnameseVoices(
+  config: VoiceConfig,
+  installed: { thay: string; co: string },
+  replaceAll: boolean,
+): VoiceConfig {
+  const model = config.model.trim();
+  return {
+    ...config,
+    provider: "elevenlabs",
+    apiKey: config.apiKey.trim(),
+    model: !model || model === "eleven_multilingual_v2" ? ELEVENLABS_VI_MODEL : model,
+    voiceThay: replaceAll || !config.voiceThay.trim() ? installed.thay : config.voiceThay.trim(),
+    voiceCo: replaceAll || !config.voiceCo.trim() ? installed.co : config.voiceCo.trim(),
+  };
+}
+
+function clearLevelCookie(): void {
+  document.cookie = `${LEVEL_COOKIE}=; path=/; max-age=0; samesite=lax`;
 }
 
 /** Trang cài đặt: hồ sơ, mục tiêu ngày, giọng đọc, giao diện và vùng bắt đầu lại. */
@@ -146,6 +169,7 @@ export function SettingsView({ user }: { user: UserPublic }) {
     cfg: VoiceConfig;
     loaded: boolean;
   }>({ cfg: DEFAULT_VOICE_CONFIG, loaded: false });
+  const [voiceBusy, setVoiceBusy] = useState(false);
   const voiceCfg = voiceCfgState.cfg;
   const voiceCfgLoaded = voiceCfgState.loaded;
   useEffect(() => {
@@ -174,22 +198,81 @@ export function SettingsView({ user }: { user: UserPublic }) {
     setVoiceCfg((prev) => ({ ...prev, ...patch }));
   }
 
-  function handleSaveVoiceCfg() {
+  async function handleSaveVoiceCfg() {
+    if (voiceBusy) return;
     if (voiceCfg.provider === "auto") {
       clearVoiceConfig();
       setVoiceCfg(DEFAULT_VOICE_CONFIG);
       toast("Đã chuyển về giọng đọc mặc định.", "info");
       return;
     }
-    if (!voiceCfg.apiKey.trim()) {
+    const apiKey = voiceCfg.apiKey.trim();
+    if (!apiKey) {
       toast("Em cần nhập khoá API của nhà cung cấp giọng đọc trước khi lưu nhé.", "error");
       return;
     }
-    saveVoiceConfig(voiceCfg);
+
+    let next: VoiceConfig = {
+      ...voiceCfg,
+      apiKey,
+      region: voiceCfg.region.trim(),
+      model: voiceCfg.model.trim(),
+      voiceThay: voiceCfg.voiceThay.trim(),
+      voiceCo: voiceCfg.voiceCo.trim(),
+    };
+    const needsViVoices =
+      next.provider === "elevenlabs" && (!next.voiceThay || !next.voiceCo);
+    if (needsViVoices) {
+      setPreviewError(null);
+      stopPreview();
+      setVoiceBusy(true);
+      try {
+        const installed = await installVietnameseElevenLabsVoices(apiKey);
+        next = withVietnameseVoices(next, installed, false);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "Chưa cài được giọng Việt ElevenLabs.";
+        setPreviewError(msg);
+        toast(msg, "error");
+        return;
+      } finally {
+        setVoiceBusy(false);
+      }
+    }
+
+    setVoiceCfg(next);
+    saveVoiceConfig(next);
     toast(
       `Đã lưu giọng ${voiceDefaults?.label ?? "AI"}. Em bấm “Nghe thử giọng đọc” để cảm nhận nhé.`,
       "success",
     );
+  }
+
+  async function handleInstallVietnameseVoices() {
+    if (voiceBusy) return;
+    const apiKey = voiceCfg.apiKey.trim();
+    if (!apiKey) {
+      toast("Em dán khoá API ElevenLabs (bắt đầu bằng sk_...) trước khi cài nhé.", "error");
+      return;
+    }
+    setPreviewError(null);
+    stopPreview();
+    setVoiceBusy(true);
+    try {
+      const installed = await installVietnameseElevenLabsVoices(apiKey);
+      const next = withVietnameseVoices({ ...voiceCfg, apiKey }, installed, true);
+      setVoiceCfg(next);
+      saveVoiceConfig(next);
+      toast(
+        `Đã cài giọng Việt ElevenLabs (${ELEVENLABS_VI_PRESETS.thay.teacher} · ${ELEVENLABS_VI_PRESETS.co.teacher}) và lưu cấu hình. Em bấm “Nghe thử giọng đọc” nhé.`,
+        "success",
+      );
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Chưa cài được giọng Việt ElevenLabs.";
+      setPreviewError(msg);
+      toast(msg, "error");
+    } finally {
+      setVoiceBusy(false);
+    }
   }
 
   function handleClearVoiceCfg() {
@@ -402,10 +485,10 @@ export function SettingsView({ user }: { user: UserPublic }) {
     saveThemeChoice(next);
   }
 
-  const closeReset = useCallback(() => {
+  function closeReset() {
     if (resetting) return;
     setResetOpen(false);
-  }, [resetting]);
+  }
 
   async function handleReset() {
     if (resetting || !resetAck) return;
@@ -419,7 +502,7 @@ export function SettingsView({ user }: { user: UserPublic }) {
       } catch {
         /* bỏ qua */
       }
-      document.cookie = `${LEVEL_COOKIE}=; path=/; max-age=0; samesite=lax`;
+      clearLevelCookie();
       toast("Hồ sơ đã được xoá. Mình bắt đầu lại từ khảo sát ngắn nhé!", "info");
       router.replace("/bat-dau");
       router.refresh();
@@ -904,9 +987,18 @@ export function SettingsView({ user }: { user: UserPublic }) {
                 <span className="relative">
                   <select
                     value={voiceCfg.provider}
-                    onChange={(e) =>
-                      updateVoiceCfg({ provider: e.target.value as ClientVoiceProvider })
-                    }
+                    onChange={(e) => {
+                      const provider = e.target.value as ClientVoiceProvider;
+                      const defaults = provider === "auto" ? null : VOICE_DEFAULTS[provider];
+                      updateVoiceCfg({
+                        provider,
+                        apiKey: "",
+                        region: defaults?.region ?? "",
+                        model: "",
+                        voiceThay: "",
+                        voiceCo: "",
+                      });
+                    }}
                     className="h-12 w-full cursor-pointer appearance-none rounded-2xl border border-line bg-surface pl-4 pr-10 text-[0.95rem] font-medium text-ink outline-none transition hover:border-line-strong focus:border-brand focus:ring-4 focus:ring-brand/12"
                   >
                     {VOICE_PROVIDER_OPTIONS.map((p) => (
@@ -937,6 +1029,47 @@ export function SettingsView({ user }: { user: UserPublic }) {
                 </label>
               ) : null}
             </div>
+
+            {voiceCfg.provider === "elevenlabs" ? (
+              <div className="rounded-2xl border border-brand/25 bg-brand-soft/45 p-3.5 sm:p-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand">
+                  Giọng Việt tự nhiên có sẵn
+                </p>
+                <div className="mt-2 grid gap-2 text-xs leading-relaxed text-ink-2 sm:grid-cols-2">
+                  {(["thay", "co"] as const).map((role) => {
+                    const preset = ELEVENLABS_VI_PRESETS[role];
+                    return (
+                      <div key={role} className="rounded-xl bg-surface/75 px-3 py-2">
+                        <span className="block text-[13px] font-semibold text-ink">
+                          {preset.teacher}
+                        </span>
+                        <span className="mt-0.5 block">
+                          {preset.label} · {preset.accent}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => void handleInstallVietnameseVoices()}
+                    disabled={voiceBusy || !voiceCfg.apiKey.trim()}
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-brand/40 bg-surface px-4 text-sm font-semibold text-brand transition hover:border-brand active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {voiceBusy ? (
+                      <Loader2 className="size-4 animate-spin" aria-hidden />
+                    ) : (
+                      <Sparkles className="size-4" aria-hidden />
+                    )}
+                    {voiceBusy ? "Đang cài giọng Việt…" : "Cài giọng Việt tự nhiên"}
+                  </button>
+                  <span className="text-[11px] leading-relaxed text-muted">
+                    Tự thêm 2 giọng vào tài khoản ElevenLabs, điền voice ID và lưu cấu hình.
+                  </span>
+                </div>
+              </div>
+            ) : null}
 
             {voiceCfg.provider !== "auto" && voiceDefaults ? (
               <>
@@ -977,7 +1110,11 @@ export function SettingsView({ user }: { user: UserPublic }) {
                       spellCheck={false}
                       value={voiceCfg.voiceThay}
                       onChange={(e) => updateVoiceCfg({ voiceThay: e.target.value })}
-                      placeholder={voiceDefaults.thay}
+                      placeholder={
+                        voiceCfg.provider === "elevenlabs"
+                          ? "Để trống — tự cài Trung Caha"
+                          : voiceDefaults.thay
+                      }
                       className="h-12 w-full rounded-2xl border border-line bg-surface px-4 text-[0.95rem] font-medium text-ink outline-none transition placeholder:font-normal focus:border-brand focus:ring-4 focus:ring-brand/12"
                     />
                   </label>
@@ -989,19 +1126,25 @@ export function SettingsView({ user }: { user: UserPublic }) {
                       spellCheck={false}
                       value={voiceCfg.voiceCo}
                       onChange={(e) => updateVoiceCfg({ voiceCo: e.target.value })}
-                      placeholder={voiceDefaults.co}
+                      placeholder={
+                        voiceCfg.provider === "elevenlabs"
+                          ? "Để trống — tự cài Kiều Linh"
+                          : voiceDefaults.co
+                      }
                       className="h-12 w-full rounded-2xl border border-line bg-surface px-4 text-[0.95rem] font-medium text-ink outline-none transition placeholder:font-normal focus:border-brand focus:ring-4 focus:ring-brand/12"
                     />
                   </label>
                 </div>
                 <p className="text-[11px] leading-relaxed text-muted">
-                  Để trống các ô giọng / model để dùng mặc định gợi ý. Lớp học sẽ tự quay về giọng mặc
-                  định nếu nhà cung cấp báo lỗi hoặc hết hạn khoá.
+                  {voiceCfg.provider === "elevenlabs"
+                    ? "Để trống ô giọng, EduFlow sẽ tự cài giọng Việt vào tài khoản ElevenLabs của em khi lưu. "
+                    : "Để trống các ô giọng / model để dùng mặc định gợi ý. "}
+                  Lớp học sẽ tự quay về giọng mặc định nếu nhà cung cấp báo lỗi hoặc hết hạn khoá.
                   {voiceCfg.provider === "gcloud"
                     ? " Với Google Cloud, em cần bật Cloud Text-to-Speech API và cho phép khoá gọi từ trình duyệt."
                     : ""}
                   {voiceCfg.provider === "elevenlabs"
-                    ? " Với ElevenLabs, bật quyền gọi Text to Speech từ trình duyệt cho khoá của em."
+                    ? " Khoá hợp lệ bắt đầu bằng sk_... và cần quyền Text to Speech; Key ID 64 ký tự không gọi được API."
                     : ""}
                 </p>
               </>
@@ -1010,17 +1153,23 @@ export function SettingsView({ user }: { user: UserPublic }) {
             <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
-                onClick={handleSaveVoiceCfg}
-                disabled={voiceCfg.provider !== "auto" && !voiceCfg.apiKey.trim()}
+                onClick={() => void handleSaveVoiceCfg()}
+                disabled={
+                  voiceBusy || (voiceCfg.provider !== "auto" && !voiceCfg.apiKey.trim())
+                }
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-ink shadow-[0_12px_24px_-14px_rgba(9,86,158,0.85)] transition hover:bg-primary-hover active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <Save className="size-4" aria-hidden />
-                Lưu giọng nâng cao
+                {voiceBusy ? (
+                  <Loader2 className="size-4 animate-spin" aria-hidden />
+                ) : (
+                  <Save className="size-4" aria-hidden />
+                )}
+                {voiceBusy ? "Đang cài giọng Việt…" : "Lưu giọng nâng cao"}
               </button>
               <button
                 type="button"
                 onClick={handleClearVoiceCfg}
-                disabled={!voiceAiActive && voiceCfg.provider === "auto"}
+                disabled={voiceBusy || (!voiceAiActive && voiceCfg.provider === "auto")}
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-semibold text-ink-2 transition hover:border-line-strong hover:text-ink active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Trash2 className="size-4" aria-hidden />

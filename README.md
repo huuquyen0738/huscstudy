@@ -26,7 +26,7 @@
 - **Kiểm tra cuối bài**: 3 câu hỏi trắc nghiệm, chấm ngay, giải thích ngay kèm trang nguồn; điểm cao nhất được lưu lại.
 - **Ôn tập thông minh**: câu làm sai được hẹn ôn sau 1 ngày; trả lời đúng khi ôn sẽ giãn lịch 1 → 3 → 7 ngày rồi đánh dấu đã thuộc; trả lời sai quay lại chu kỳ 1 ngày.
 - **Tiến độ**: mục tiêu hằng ngày, chuỗi ngày học, tỷ lệ hoàn thành, điểm kiểm tra.
-- **Cài đặt**: sửa hồ sơ, mục tiêu mỗi ngày, xem trước và chọn nhân vật thầy/cô, giọng đọc/tốc độ, **cấu hình giọng AI tự nhiên hơn** (OpenAI, ElevenLabs, Google Cloud, Azure — nhập khoá riêng ngay trong trình duyệt), giao diện Sáng – Tối – Theo máy, xoá hồ sơ để bắt đầu lại.
+- **Cài đặt**: sửa hồ sơ, mục tiêu mỗi ngày, xem trước và chọn nhân vật thầy/cô, giọng đọc/tốc độ, **cấu hình giọng AI tự nhiên hơn** (OpenAI, ElevenLabs, Google Cloud, Azure — nhập khoá riêng ngay trong trình duyệt; riêng ElevenLabs có nút **Cài giọng Việt tự nhiên** tự thêm Thầy Trung Caha / Cô Kiều Linh vào tài khoản), giao diện Sáng – Tối – Theo máy, xoá hồ sơ để bắt đầu lại.
 - Giao diện tiếng Việt tối giản, tông **xanh trời dễ đọc** trên nền "giấy sáng – bảng phấn", bề mặt kính **Liquid Glass** (có fallback cho trình duyệt cũ), hiệu ứng chuyển trang nhẹ và tôn trọng `prefers-reduced-motion`; responsive, tối ưu bảng dạy cho màn hình điện thoại 360–430px (vùng chạm lớn, thanh điều khiển dính đáy trong tầm ngón cái, an toàn tai thỏ) và có chế độ tối.
 - **Màn hình giới thiệu trước khi vào web**: lớp chào kính lỏng nền sáng giới thiệu EduFlow và 3 điểm nổi bật, có nút *Vào trang web*, *Vào học ngay* và *Bỏ qua*; chỉ hiện một lần trong mỗi phiên trình duyệt, hỗ trợ bàn phím (Esc, Tab) và giảm chuyển động.
 - **Thanh điều hướng Liquid Dock**: menu đầu trang chủ (desktop), dock nổi (mobile/tablet của trang chủ và ứng dụng) dùng thấu kính kính lỏng trượt có lò xo giữa 4 điểm đến; kéo được bằng chuột/cảm ứng, dùng phím mũi tên/Home/End, giữ nguyên liên kết thật và trạng thái `aria-current`.
@@ -149,8 +149,8 @@ Các trang chi tiết dùng query (`?id=...`) thay cho route động để bản
 - **Mặc định không cần khoá:** Google Translate TTS (qua `/api/tts` trên bản máy chủ, hoặc gọi công khai trực tiếp trên bản tĩnh), có cache file trong `data/tts`. Với giọng thầy, bản máy chủ hạ tông nhẹ bằng `ffmpeg` (filter `rubberband`) nếu máy có `ffmpeg`.
 - **Giọng neural tự nhiên hơn (tuỳ chọn):**
   - **Phía máy chủ:** đặt biến môi trường cho một trong các nhà cung cấp bên dưới, hoặc ép chọn bằng `TTS_PROVIDER`. Thứ tự tự chọn mặc định: Azure → Google Cloud → OpenAI → ElevenLabs → FPT.AI → Google. Khi nhà cung cấp lỗi, máy chủ tự quay về Google TTS và báo `fallbackFrom` (header `X-TTS-Provider`, `X-TTS-Voice`, `X-TTS-Fallback-From`).
-  - **Phía trình duyệt (cả bản tĩnh lẫn bản máy chủ):** mở **Cài đặt → Giọng AI tự nhiên hơn**, chọn nhà cung cấp và dán khoá của riêng em. Cấu hình lưu trong `localStorage` (`eduflow-voice-ai`), chỉ nằm trên máy em; bấm *Nghe thử* để kiểm tra ngay, hoặc *Xoá cấu hình* để quay về giọng mặc định.
-  - **Nhà cung cấp hỗ trợ:** Azure Speech (`vi-VN-NamMinhNeural` / `vi-VN-HoaiMyNeural`), Google Cloud TTS (`vi-VN-Neural2-D` / `vi-VN-Neural2-A`), OpenAI TTS (`onyx` / `nova`, `gpt-4o-mini-tts`), ElevenLabs (`eleven_multilingual_v2`, giọng Việt), FPT.AI (`leminh`, chỉ dùng phía máy chủ vì API bất đồng bộ).
+  - **Phía trình duyệt (cả bản tĩnh lẫn bản máy chủ):** mở **Cài đặt → Giọng AI tự nhiên hơn**, chọn nhà cung cấp và dán khoá của riêng em. Cấu hình lưu trong `localStorage` (`eduflow-voice-ai`), chỉ nằm trên máy em; bấm *Nghe thử* để kiểm tra ngay, hoặc *Xoá cấu hình* để quay về giọng mặc định. Với ElevenLabs, bấm **Cài giọng Việt tự nhiên** (hoặc chỉ cần Lưu khi để trống voice ID): EduFlow tự thêm hai giọng Việt *Thầy Trung Caha* (`ueSxRO0nLF1bj93J2hVt`) và *Cô Kiều Linh* (`qByVAGjXwGlkcRDJoiHg`) vào tài khoản ElevenLabs của em, rồi lưu voice ID mới với model `eleven_turbo_v2_5`. Khoá ElevenLabs phải là API key bắt đầu bằng `sk_...` (không phải Key ID 64 ký tự) và có quyền Text to Speech.
+  - **Nhà cung cấp hỗ trợ:** Azure Speech (`vi-VN-NamMinhNeural` / `vi-VN-HoaiMyNeural`), Google Cloud TTS (`vi-VN-Neural2-D` / `vi-VN-Neural2-A`), OpenAI TTS (`onyx` / `nova`, `gpt-4o-mini-tts`), ElevenLabs (`eleven_turbo_v2_5` — model hỗ trợ tiếng Việt; giọng Việt tự cài như trên), FPT.AI (`leminh`, chỉ dùng phía máy chủ vì API bất đồng bộ).
 - Khi nhà cung cấp neural lỗi (sai khoá, hết hạn mức, thiếu mạng), ứng dụng tự quay về Google TTS; nếu vẫn lỗi, trình duyệt đọc dự phòng bằng Web Speech API (nếu máy có giọng tiếng Việt).
 - Không dùng Microsoft Edge TTS (dịch vụ đã bị chặn truy cập trái phép).
 
@@ -181,7 +181,7 @@ Sao chép `.env.example` thành `.env.local` nếu muốn thay đổi. Không b�
 | `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | _(trống)_ | Khoá & vùng Azure Speech (ví dụ `southeastasia`) |
 | `GOOGLE_TTS_API_KEY` | _(trống)_ | Khoá Google Cloud Text-to-Speech |
 | `TTS_OPENAI_API_KEY` (hoặc `OPENAI_API_KEY`) | _(trống)_ | Khoá OpenAI TTS; `TTS_OPENAI_MODEL` mặc định `gpt-4o-mini-tts` |
-| `ELEVENLABS_API_KEY` | _(trống)_ | Khoá ElevenLabs TTS; `ELEVENLABS_MODEL` mặc định `eleven_multilingual_v2` |
+| `ELEVENLABS_API_KEY` | _(trống)_ | Khoá ElevenLabs TTS (API key `sk_...`); `ELEVENLABS_MODEL` mặc định `eleven_turbo_v2_5` (hỗ trợ tiếng Việt). Muốn dùng giọng Việt tự nhiên phía máy chủ, thêm giọng trong tài khoản ElevenLabs rồi đặt `TTS_VOICE_THAY` / `TTS_VOICE_CO` |
 | `FPT_API_KEY` | _(trống)_ | Khoá FPT.AI TTS (chỉ máy chủ); `FPT_TTS_MODEL` mặc định `leminh` |
 | `NEXT_PUBLIC_APP_URL` | _(trống)_ | URL công khai khi chạy sau HTTPS/proxy |
 | `NEXT_PUBLIC_HUSC_STATIC` | _(trống)_ | `1` khi build bản tĩnh (script `build:static` tự đặt) |
