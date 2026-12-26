@@ -5,7 +5,7 @@
  * (`src/lib/static-api.ts`). Vì vậy khi build tĩnh, thư mục `src/app/api` được tạm cất đi
  * để Next không cố xuất các route chỉ có POST, rồi luôn được trả lại sau khi build xong.
  *
- * Cách dùng: `npm run build:static` (tùy chọn `NEXT_PUBLIC_BASE_PATH=/huscstudy`).
+ * Cách dùng: `npm run build:static` (tùy chọn `NEXT_PUBLIC_BASE_PATH=/EduFlow`).
  */
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -38,7 +38,7 @@ try {
   const env = {
     ...process.env,
     NEXT_PUBLIC_HUSC_STATIC: "1",
-    NEXT_PUBLIC_BASE_PATH: process.env.NEXT_PUBLIC_BASE_PATH ?? "/huscstudy",
+    NEXT_PUBLIC_BASE_PATH: process.env.NEXT_PUBLIC_BASE_PATH ?? "/EduFlow",
     NEXT_TELEMETRY_DISABLED: "1",
   };
   const nextBin = path.join(root, "node_modules", "next", "dist", "bin", "next");

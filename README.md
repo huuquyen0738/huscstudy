@@ -4,9 +4,9 @@
 
 Ứng dụng chạy **không cần đăng nhập, không mật khẩu, không bắt buộc API key** — chỉ cần một khảo sát 30 giây để thầy biết gọi em là ai và chọn cách giảng vừa sức. Phần AI dùng endpoint miễn phí không cần khoá khi chưa cấu hình gì, và tự quay về bộ xử lý cục bộ nếu AI bận.
 
-- 🌐 **Bản web công khai (GitHub Pages, không cần máy chủ):** <https://huuquyen0738.github.io/huscstudy/>
-- 📱 **Tải app Android (APK):** <https://github.com/huuquyen0738/huscstudy/releases/latest/download/HuscStudy.apk>
-- 💻 **Mã nguồn:** <https://github.com/huuquyen0738/huscstudy>
+- 🌐 **Bản web công khai (GitHub Pages, không cần máy chủ):** <https://huuquyen0738.github.io/EduFlow/>
+- 📱 **Tải app Android (APK):** <https://github.com/huuquyen0738/EduFlow/releases/latest/download/HuscStudy.apk>
+- 💻 **Mã nguồn:** <https://github.com/huuquyen0738/EduFlow>
 
 > Bản GitHub Pages và app Android là bản **local-first**: tệp tài liệu được đọc và lưu ngay trong trình duyệt/thiết bị (IndexedDB), không cần máy chủ. Bản chạy máy chủ Node (bên dưới) vẫn giữ nguyên đầy đủ và ổn định hơn cho AI, đồng thời có thêm TTS neural qua máy chủ nếu em cấu hình khoá.
 
@@ -72,11 +72,11 @@ npm run lint
 
 ### Web tĩnh — chạy trực tiếp trên GitHub Pages
 
-Trang <https://huuquyen0738.github.io/huscstudy/> được xuất tĩnh hoàn toàn (`out/`) và tự deploy bằng workflow `.github/workflows/pages.yml` mỗi khi push lên `main` (đường dẫn repo `/huscstudy` được giữ nguyên để không vỡ liên kết cũ):
+Trang <https://huuquyen0738.github.io/EduFlow/> được xuất tĩnh hoàn toàn (`out/`) và tự deploy bằng workflow `.github/workflows/pages.yml` mỗi khi push lên `main` (đường dẫn repo `/EduFlow`):
 
 ```bash
-npm run build:static      # xuất bản tĩnh vào out/ với basePath /huscstudy (tạm cất src/app/api, bỏ qua API routes)
-npm run preview:static    # xem thử tại http://localhost:4173/huscstudy/
+npm run build:static      # xuất bản tĩnh vào out/ với basePath /EduFlow (tạm cất src/app/api, bỏ qua API routes)
+npm run preview:static    # xem thử tại http://localhost:4173/EduFlow/
 ```
 
 - Trong bản tĩnh, `src/lib/static-client.ts` chặn các lời gọi `/api/*` và chuyển cho `src/lib/static-api.ts` xử lý hoàn toàn trong trình duyệt: khảo sát, tạo hồ sơ + 2 tài liệu mẫu, tải tệp (PDF/DOCX/PPTX/TXT trích bằng `src/lib/extract-browser.ts` + `pdfjs-dist` worker ở `public/pdf.worker.min.mjs`), soạn bài giảng, ghi chú, kiểm tra, ôn tập 1–3–7 ngày, tiến độ, phân tích tài liệu, hỏi đáp, báo lỗi, đổi tên/xoá/soạn lại.
@@ -86,7 +86,7 @@ npm run preview:static    # xem thử tại http://localhost:4173/huscstudy/
 
 ### App Android (APK)
 
-- Tệp cài đặt: **HuscStudy.apk** tại <https://github.com/huuquyen0738/huscstudy/releases/latest/download/HuscStudy.apk> (mục **Releases** của repo, workflow `.github/workflows/android.yml` tự build và đính kèm mỗi khi đẩy tag `v*`, ví dụ `v1.0.0`; tên tệp được giữ để liên kết cũ không vỡ, tên hiển thị trong máy là **EduFlow**).
+- Tệp cài đặt: **HuscStudy.apk** tại <https://github.com/huuquyen0738/EduFlow/releases/latest/download/HuscStudy.apk> (mục **Releases** của repo, workflow `.github/workflows/android.yml` tự build và đính kèm mỗi khi đẩy tag `v*`, ví dụ `v1.0.1`; tên tệp được giữ để liên kết cũ không vỡ, tên hiển thị trong máy là **EduFlow**).
 - Yêu cầu Android 7.0+ (minSdk 24, targetSdk 35). App là vỏ WebView gọn nhẹ (`android/src/com/huscstudy/app/MainActivity.java`) mở bản web GitHub Pages, hỗ trợ chọn tệp để tải tài liệu lên, phát audio giảng, điều hướng Back của Android; liên kết ngoài mở bằng trình duyệt.
 - APK được ký bằng khoá debug cố định (`android/debug.keystore`, mật khẩu `android`) để cài trực tiếp/sideload và cập nhật ổn định — **không dùng để đăng Play Store**.
 - Build tại máy (cần JDK 17+ và Android SDK có platform `android-35` + build-tools `35.0.1`):
@@ -185,7 +185,7 @@ Sao chép `.env.example` thành `.env.local` nếu muốn thay đổi. Không b�
 | `FPT_API_KEY` | _(trống)_ | Khoá FPT.AI TTS (chỉ máy chủ); `FPT_TTS_MODEL` mặc định `leminh` |
 | `NEXT_PUBLIC_APP_URL` | _(trống)_ | URL công khai khi chạy sau HTTPS/proxy |
 | `NEXT_PUBLIC_HUSC_STATIC` | _(trống)_ | `1` khi build bản tĩnh (script `build:static` tự đặt) |
-| `NEXT_PUBLIC_BASE_PATH` | `/huscstudy` (bản tĩnh) | Tiền tố đường dẫn khi deploy dưới thư mục con của GitHub Pages |
+| `NEXT_PUBLIC_BASE_PATH` | `/EduFlow` (bản tĩnh) | Tiền tố đường dẫn khi deploy dưới thư mục con của GitHub Pages |
 
 ## Dữ liệu & quyền riêng tư
 

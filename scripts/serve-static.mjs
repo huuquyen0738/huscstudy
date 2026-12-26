@@ -1,8 +1,8 @@
 /**
  * Xem thử bản tĩnh trong `out/` giống cách GitHub Pages phục vụ project site:
- * https://<user>.github.io/huscstudy/... → thư mục gốc của out/.
+ * https://<user>.github.io/EduFlow/... → thư mục gốc của out/.
  *
- * Cách dùng: `npm run preview:static` (mặc định cổng 4173, tiền tố /huscstudy).
+ * Cách dùng: `npm run preview:static` (mặc định cổng 4173, tiền tố /EduFlow).
  */
 import fs from "node:fs";
 import http from "node:http";
@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = path.join(root, "out");
-const prefix = (process.env.NEXT_PUBLIC_BASE_PATH ?? "/huscstudy").replace(/\/+$/, "");
+const prefix = (process.env.NEXT_PUBLIC_BASE_PATH ?? "/EduFlow").replace(/\/+$/, "");
 const port = Number(process.env.PORT ?? 4173);
 
 const TYPES = {

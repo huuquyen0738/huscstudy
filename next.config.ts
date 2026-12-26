@@ -2,12 +2,12 @@ import type { NextConfig } from "next";
 
 /**
  * Bản máy chủ mặc định: `npm run build` + `npm run start`.
- * Bản tĩnh EduFlow cho GitHub Pages: `NEXT_PUBLIC_HUSC_STATIC=1`, `basePath=/huscstudy` (giữ đường dẫn repo cũ),
+ * Bản tĩnh EduFlow cho GitHub Pages: `NEXT_PUBLIC_HUSC_STATIC=1`, `basePath=/EduFlow` (theo tên repo),
  * xuất ra thư mục `out/` (xem `npm run build:static`).
  */
 const isStatic = process.env.NEXT_PUBLIC_HUSC_STATIC === "1";
 const basePath = (
-  process.env.NEXT_PUBLIC_BASE_PATH ?? (isStatic ? "/huscstudy" : "")
+  process.env.NEXT_PUBLIC_BASE_PATH ?? (isStatic ? "/EduFlow" : "")
 ).replace(/\/+$/, "");
 
 const nextConfig: NextConfig = {

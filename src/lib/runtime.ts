@@ -2,7 +2,7 @@
  * Cờ chế độ chạy và tiện ích môi trường dùng chung cho cả server lẫn trình duyệt.
  *
  * - `IS_STATIC`: bản tĩnh xuất ra GitHub Pages (không có máy chủ Next/API routes).
- * - `BASE_PATH`: tiền tố đường dẫn khi deploy dưới thư mục con (ví dụ `/huscstudy`).
+ * - `BASE_PATH`: tiền tố đường dẫn khi deploy dưới thư mục con (ví dụ `/EduFlow`).
  * - `readEnv`: đọc biến môi trường an toàn trong trình duyệt (không bao giờ ném lỗi).
  */
 export const IS_STATIC = process.env.NEXT_PUBLIC_HUSC_STATIC === "1";

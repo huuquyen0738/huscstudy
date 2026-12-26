@@ -167,7 +167,7 @@ const FAQS = [
   },
   {
     q: "Có app Android không, tải ở đâu?",
-    a: "Có. App EduFlow (Android 7.0 trở lên) là vỏ WebView gọn nhẹ mở bản web trên GitHub Pages, hỗ trợ chọn tệp để tải tài liệu lên, nghe thầy giảng và nút Back của điện thoại. Tệp cài đặt HuscStudy.apk (giữ tên tệp cũ cho tiện cập nhật) được đính kèm tại mục Releases của kho mã nguồn github.com/huuquyen0738/huscstudy, hoặc bấm liên kết “Tải app Android (APK)” ngay trên trang chủ.",
+    a: "Có. App EduFlow (Android 7.0 trở lên) là vỏ WebView gọn nhẹ mở bản web trên GitHub Pages, hỗ trợ chọn tệp để tải tài liệu lên, nghe thầy giảng và nút Back của điện thoại. Tệp cài đặt HuscStudy.apk (giữ tên tệp cũ cho tiện cập nhật) được đính kèm tại mục Releases của kho mã nguồn github.com/huuquyen0738/EduFlow, hoặc bấm liên kết “Tải app Android (APK)” ngay trên trang chủ.",
   },
   {
     q: "Bài giảng có bịa thêm nội dung ngoài tài liệu không?",

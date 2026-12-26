@@ -34,7 +34,7 @@ jobs:
       - name: Build static site (local-first, không cần máy chủ)
         run: npm run build:static
         env:
-          NEXT_PUBLIC_BASE_PATH: /huscstudy
+          NEXT_PUBLIC_BASE_PATH: /EduFlow
           NEXT_TELEMETRY_DISABLED: "1"
 
       - uses: actions/upload-pages-artifact@v3

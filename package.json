@@ -1,6 +1,6 @@
 {
   "name": "eduflow",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "EduFlow — học tập theo một lộ trình liền mạch: biến tài liệu dài dòng thành lộ trình học ngắn gọn.",
   "scripts": {

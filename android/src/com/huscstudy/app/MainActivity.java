@@ -17,12 +17,12 @@ import android.widget.FrameLayout;
 /**
  * Vỏ Android WebView cho EduFlow.
  *
- * Trang web chạy tại https://huuquyen0738.github.io/huscstudy/ — bản tĩnh local-first,
+ * Trang web chạy tại https://huuquyen0738.github.io/EduFlow/ — bản tĩnh local-first,
  * mọi dữ liệu học tập nằm trong trình duyệt/WebView của máy. Vỏ này chỉ mở trang,
  * cho phép chọn tệp để tải tài liệu lên, phát audio giảng và điều hướng Back của Android.
  */
 public class MainActivity extends Activity {
-    private static final String HOME_URL = "https://huuquyen0738.github.io/huscstudy/";
+    private static final String HOME_URL = "https://huuquyen0738.github.io/EduFlow/";
     private static final String HOME_HOST = "huuquyen0738.github.io";
     private static final int FILE_CHOOSER_REQUEST = 4107;
 
