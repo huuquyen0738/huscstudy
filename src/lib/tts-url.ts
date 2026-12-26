@@ -83,6 +83,19 @@ export interface ResolvedSpeech {
   fallbackReason?: string;
 }
 
+function speechErrorDetail(err: unknown): string {
+  if (!(err instanceof Error) || !err.message) return "không phản hồi";
+  const message = err.message.replace(/\s+/g, " ").trim();
+  if (
+    /HTTP \d+/.test(message) ||
+    /^(ElevenLabs|OpenAI|Google Cloud|Azure|Khoá|Tài khoản|Gói Free)/.test(message)
+  ) {
+    return message.length > 220 ? `${message.slice(0, 217)}…` : message;
+  }
+  if (/abort|timeout/i.test(message)) return "quá thời gian chờ";
+  return "không kết nối được";
+}
+
 /**
  * Lấy nguồn audio cho một câu: ưu tiên giọng AI nâng cao nếu người học đã cấu
  * hình khoá riêng; nếu lỗi hoặc chưa cấu hình thì dùng nguồn mặc định.
@@ -104,12 +117,13 @@ export async function resolveSpeech(
       };
     } catch (err) {
       const label = VOICE_DEFAULTS[config.provider as keyof typeof VOICE_DEFAULTS]?.label ?? "Giọng nâng cao";
-      const detail = err instanceof Error && /HTTP \d+/.test(err.message) ? err.message : "không phản hồi";
+      const detail = speechErrorDetail(err);
+      const detailSentence = /[.!?…]$/.test(detail) ? detail : `${detail}.`;
       return {
         urls: speechUrls(text, voice, safeLang),
         provider: IS_STATIC ? "google" : "server",
         revoke: () => {},
-        fallbackReason: `${label} tạm thời chưa đọc được (${detail}). Em đã chuyển về giọng mặc định.`,
+        fallbackReason: `${label} tạm thời chưa đọc được: ${detailSentence} Em đã chuyển về giọng mặc định.`,
       };
     }
   }

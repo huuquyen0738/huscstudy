@@ -222,7 +222,10 @@ async function fetchProviderChunk({ text, voice, lang, config }: SynthRequest): 
         signal: AbortSignal.timeout(25_000),
       },
     );
-    if (!res.ok) throw new Error(`ElevenLabs TTS HTTP ${res.status}`);
+    if (!res.ok) {
+      const body = await res.text().catch(() => "");
+      throw new Error(elevenLabsErrorMessage(res.status, body));
+    }
     return res.arrayBuffer();
   }
 
@@ -300,6 +303,20 @@ function elevenLabsErrorMessage(status: number, body: string): string {
 
   if (code === "api_key_id_used_as_api_key" || /API key ID used as API key/i.test(apiMessage)) {
     return "Khoá thầy nhập là Key ID của ElevenLabs nên không gọi API được. Thầy tạo khoá API mới (bắt đầu bằng sk_...) rồi dán lại nhé.";
+  }
+  const missingPermission = /missing the permission ([a-z0-9_]+)/i.exec(apiMessage)?.[1];
+  if (code === "missing_permissions" || missingPermission) {
+    if (missingPermission === "voices_write" || !missingPermission) {
+      return "Khoá ElevenLabs hợp lệ nhưng chưa có quyền thêm giọng (voices_write). Thầy vào API Keys → sửa khoá → bật quyền Voices (Read & Write) rồi thử lại nhé. Lưu ý: gói Free vẫn cần nâng cấp lên gói trả phí (Starter trở lên) để dùng giọng thư viện qua API.";
+    }
+    return `Khoá ElevenLabs hợp lệ nhưng còn thiếu quyền ${missingPermission}. Thầy vào API Keys bật thêm quyền này rồi thử lại nhé.`;
+  }
+  if (
+    errorCode === "paid_plan_required" ||
+    code === "paid_plan_required" ||
+    /Free users cannot use library voices/i.test(apiMessage)
+  ) {
+    return "Gói Free ElevenLabs chưa dùng được giọng thư viện (Thầy Trung Caha / Cô Kiều Linh) qua API. Thầy nâng cấp lên Starter trở lên, hoặc bấm “Dùng giọng đa ngôn ngữ có sẵn” để thử với gói Free nhé.";
   }
   if (
     status === 401 ||

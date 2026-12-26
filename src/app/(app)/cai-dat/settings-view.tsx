@@ -24,6 +24,7 @@ import {
   TriangleAlert,
   UserRound,
   Volume2,
+  Waves,
 } from "lucide-react";
 import { Modal } from "@/components/modal";
 import { Teacher, teacherRole, type TeacherVariant } from "@/components/teacher";
@@ -273,6 +274,31 @@ export function SettingsView({ user }: { user: UserPublic }) {
     } finally {
       setVoiceBusy(false);
     }
+  }
+
+  function handleUseElevenLabsMultilingual() {
+    if (voiceBusy) return;
+    const apiKey = voiceCfg.apiKey.trim();
+    if (!apiKey) {
+      toast("Em dán khoá API ElevenLabs (bắt đầu bằng sk_...) trước khi lưu nhé.", "error");
+      return;
+    }
+    stopPreview();
+    const next: VoiceConfig = {
+      provider: "elevenlabs",
+      apiKey,
+      region: "",
+      model: ELEVENLABS_VI_MODEL,
+      voiceThay: VOICE_DEFAULTS.elevenlabs.thay,
+      voiceCo: VOICE_DEFAULTS.elevenlabs.co,
+    };
+    setVoiceCfg(next);
+    saveVoiceConfig(next);
+    setPreviewError(null);
+    toast(
+      "Đã lưu giọng đa ngôn ngữ ElevenLabs (George · Sarah). Em bấm “Nghe thử giọng đọc” nhé — giọng đọc tiếng Việt có thể còn dấu giọng tiếng Anh nhẹ.",
+      "success",
+    );
   }
 
   function handleClearVoiceCfg() {
@@ -1065,7 +1091,23 @@ export function SettingsView({ user }: { user: UserPublic }) {
                     {voiceBusy ? "Đang cài giọng Việt…" : "Cài giọng Việt tự nhiên"}
                   </button>
                   <span className="text-[11px] leading-relaxed text-muted">
-                    Tự thêm 2 giọng vào tài khoản ElevenLabs, điền voice ID và lưu cấu hình.
+                    Tự thêm 2 giọng vào tài khoản ElevenLabs, điền voice ID và lưu cấu hình. Cần gói
+                    Starter trở lên và khoá có quyền Voices (Read &amp; Write).
+                  </span>
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-2.5 border-t border-brand/15 pt-3">
+                  <button
+                    type="button"
+                    onClick={handleUseElevenLabsMultilingual}
+                    disabled={voiceBusy || !voiceCfg.apiKey.trim()}
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-semibold text-ink-2 transition hover:border-line-strong hover:text-ink active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <Waves className="size-4" aria-hidden />
+                    Dùng giọng đa ngôn ngữ có sẵn
+                  </button>
+                  <span className="text-[11px] leading-relaxed text-muted">
+                    George · Sarah — chạy được với gói Free; đọc tiếng Việt nhưng có thể còn dấu giọng
+                    tiếng Anh nhẹ.
                   </span>
                 </div>
               </div>
@@ -1144,7 +1186,7 @@ export function SettingsView({ user }: { user: UserPublic }) {
                     ? " Với Google Cloud, em cần bật Cloud Text-to-Speech API và cho phép khoá gọi từ trình duyệt."
                     : ""}
                   {voiceCfg.provider === "elevenlabs"
-                    ? " Khoá hợp lệ bắt đầu bằng sk_... và cần quyền Text to Speech; Key ID 64 ký tự không gọi được API."
+                    ? " Gói Free của ElevenLabs chưa dùng được giọng thư viện (giọng Việt) qua API — cần gói Starter trở lên; có thể bấm “Dùng giọng đa ngôn ngữ có sẵn” để thử với gói Free. Khoá hợp lệ bắt đầu bằng sk_..., cần quyền Text to Speech (và Voices Read & Write để tự cài giọng); Key ID 64 ký tự không gọi được API."
                     : ""}
                 </p>
               </>
