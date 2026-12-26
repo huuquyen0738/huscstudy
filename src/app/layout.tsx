@@ -28,20 +28,21 @@ const patrickHand = Patrick_Hand({
 
 export const metadata: Metadata = {
   title: {
-    default: "HuscStudy — Gia sư tài liệu thông minh",
-    template: "%s · HuscStudy",
+    default: "EduFlow — Học tập theo một lộ trình liền mạch",
+    template: "%s · EduFlow",
   },
   description:
-    "Tải lên một tài liệu PDF, DOCX, PPTX hay TXT — HuscStudy biến nó thành bài giảng dễ hiểu có thầy vừa nói vừa viết bảng, câu hỏi kiểm tra và lịch ôn tập. Không cần đăng ký, chỉ 30 giây khảo sát.",
-  applicationName: "HuscStudy",
+    "Biến tài liệu dài dòng thành một lộ trình học ngắn gọn. Tải lên PDF, DOCX, PPTX hay TXT — EduFlow soạn bài giảng 5 bước có thầy Minh hoặc cô My vừa nói vừa viết bảng, kèm câu hỏi kiểm tra, hỏi đáp bám tài liệu và lịch ôn tập 1 · 3 · 7 ngày. Không cần đăng ký, chỉ 30 giây khảo sát.",
+  applicationName: "EduFlow",
   // Không gửi Referer khi lấy giọng đọc / tài nguyên ngoài: Google TTS công khai
   // từ chối (404) nếu nhận Referer của trang GitHub Pages.
   referrer: "no-referrer",
   keywords: [
-    "HuscStudy",
-    "gia sư tài liệu",
-    "học bằng bài giảng",
+    "EduFlow",
+    "lộ trình học",
+    "học tập liền mạch",
     "tóm tắt tài liệu",
+    "bài giảng thông minh",
     "ôn tập ngắt quãng",
   ],
 };

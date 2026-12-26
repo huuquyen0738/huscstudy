@@ -1,11 +1,11 @@
 /**
- * Đóng gói APK HuscStudy (WebView vỏ mỏng, Java thuần — không cần Gradle).
+ * Đóng gói APK EduFlow (WebView vỏ mỏng, Java thuần — không cần Gradle).
  *
  * Cách dùng: `npm run build:apk`
  * Yêu cầu: JDK 17+ (java, javac, keytool, jar) và Android SDK (platform + build-tools).
  * SDK tìm theo ANDROID_HOME / ANDROID_SDK_ROOT hoặc vị trí mặc định của Android Studio.
  *
- * Kết quả: android/build/HuscStudy.apk (ký bằng khóa debug cố định android/debug.keystore,
+ * Kết quả: android/build/HuscStudy.apk (giữ tên tệp cũ để link tải Releases không vỡ; ký bằng khóa debug cố định android/debug.keystore,
  * tự sinh ở lần build đầu nếu chưa có — đủ để cài trực tiếp/sideload, không dùng cho Play Store).
  */
 import { spawnSync } from "node:child_process";
@@ -170,7 +170,7 @@ if (!fs.existsSync(keystore)) {
     "-validity",
     "10000",
     "-dname",
-    "CN=HuscStudy Debug, OU=HuscStudy, O=HuscStudy, L=Ha Noi, ST=Ha Noi, C=VN",
+    "CN=EduFlow Debug, OU=EduFlow, O=EduFlow, L=Ha Noi, ST=Ha Noi, C=VN",
   ]);
 }
 

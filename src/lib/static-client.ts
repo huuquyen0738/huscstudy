@@ -63,7 +63,7 @@ export function ensureStaticApi(): void {
       const mod = await import("./static-api");
       return await mod.handleStaticApi(request, apiPath);
     } catch (err) {
-      console.error("[HuscStudy static api]", err);
+      console.error("[EduFlow static api]", err);
       return new Response(
         JSON.stringify({
           error: "INTERNAL_ERROR",

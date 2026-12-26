@@ -31,7 +31,7 @@ function extensionOf(name: string): string {
 function validateFile(file: File, maxFileMb: number): string | null {
   const ext = extensionOf(file.name);
   if (!(SUPPORTED_EXTENSIONS as readonly string[]).includes(`.${ext}`)) {
-    return "Định dạng file chưa được hỗ trợ. HuscStudy nhận PDF, DOCX, PPTX và TXT — em hãy kiểm tra lại đuôi file nhé.";
+    return "Định dạng file chưa được hỗ trợ. EduFlow nhận PDF, DOCX, PPTX và TXT — em hãy kiểm tra lại đuôi file nhé.";
   }
   if (file.size <= 0) return "Tệp này rỗng. Em hãy chọn tệp khác nhé.";
   if (file.size > maxFileMb * 1024 * 1024) {

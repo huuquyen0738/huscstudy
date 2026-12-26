@@ -167,7 +167,7 @@ function ReportForm({
       </div>
       <p className="mt-3 flex items-center gap-1.5 text-[11px] text-muted">
         <Flag className="size-3.5 shrink-0 text-muted" aria-hidden />
-        Góp ý chỉ gửi về cho thầy Husc để cải thiện bài giảng, không hiện công khai.
+        Góp ý chỉ gửi về cho đội ngũ EduFlow để cải thiện bài giảng, không hiện công khai.
       </p>
     </Modal>
   );

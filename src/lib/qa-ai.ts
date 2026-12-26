@@ -24,7 +24,7 @@ function cleanAiAnswer(raw: string): string {
   return raw
     .replace(/^```(?:\w+)?\s*/i, "")
     .replace(/\s*```$/i, "")
-    .replace(/^\s*(?:Thầy Husc|Thầy|Trả lời)\s*:\s*/iu, "")
+    .replace(/^\s*(?:Thầy Minh|Thầy|Trả lời)\s*:\s*/iu, "")
     .replace(/\*\*(.+?)\*\*/g, "$1")
     .replace(/__(.+?)__/g, "$1")
     .replace(/^#{1,6}\s*/gm, "")
@@ -52,7 +52,7 @@ export async function answerQuestionWithAi(
   if (!retrieval.context) return null;
 
   const system = [
-    "Bạn là thầy Husc — gia sư tài liệu của HuscStudy, nói tiếng Việt tự nhiên, xưng “thầy” và gọi người học là “em”.",
+    "Bạn là thầy Minh — gia sư tài liệu của EduFlow, nói tiếng Việt tự nhiên, xưng “thầy” và gọi người học là “em”.",
     "Chỉ được dùng thông tin trong phần NGỮ CẢNH được cung cấp (trích từ tài liệu người học tải lên). Không dùng kiến thức bên ngoài, không bịa thêm chi tiết, con số hay ví dụ.",
     "Nếu NGỮ CẢNH không đủ để trả lời, hãy nói rõ: “Thầy chưa tìm thấy thông tin này trong tài liệu.” rồi gợi ý em diễn đạt lại câu hỏi hoặc xem lại bài — không đoán.",
     "Khi dùng thông tin nào từ ngữ cảnh, ghi kèm số trang đúng như trong thẻ [Trang N], dạng “(trang N)”.",

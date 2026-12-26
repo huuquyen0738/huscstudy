@@ -35,14 +35,14 @@ export function teacherRole(variant: TeacherVariant): {
   title: string;
 } {
   return variant === "co"
-    ? { role: "Cô", roleLower: "cô", title: "Cô Husc" }
-    : { role: "Thầy", roleLower: "thầy", title: "Thầy Husc" };
+    ? { role: "Cô", roleLower: "cô", title: "Cô My" }
+    : { role: "Thầy", roleLower: "thầy", title: "Thầy Minh" };
 }
 
 /**
- * Giáo viên Husc — nhân vật minh hoạ SVG (viewBox 400×640), hai phiên bản:
- * - `thay`: thầy Husc tóc nâu, đeo kính, sơ mi cà vạt, cầm bút đỏ chỉ bảng và ôm sách cam.
- * - `co`: cô Husc tóc dài cài hoa, áo dài đỏ thêu hoa vàng, tay giơ lên và ôm sách xanh.
+ * Giáo viên EduFlow — nhân vật minh hoạ SVG (viewBox 400×640), hai phiên bản:
+ * - `thay`: thầy Minh tóc nâu, đeo kính, sơ mi cà vạt, cầm bút đỏ chỉ bảng và ôm sách cam.
+ * - `co`: cô My tóc dài cài hoa, áo dài đỏ thêu hoa vàng, tay giơ lên và ôm sách xanh.
  *
  * Miệng (`mieng`), mắt (`mat`), lông mày (`long-may`), gật đầu và cử chỉ tay
  * được điều khiển theo trạng thái giọng đọc để thầy/cô "nói" khớp lời giảng.

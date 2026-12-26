@@ -43,7 +43,8 @@ import {
 import { LEVEL_COOKIE } from "@/lib/constants";
 import { docHref, lessonHref, quizHref } from "@/lib/paths";
 import { LEVEL_LABELS, PHASE_LABELS, estimateDuration } from "@/lib/speech";
-import { speechUrls } from "@/lib/tts-url";
+import { resolveSpeech, speechUrls, type ResolvedSpeech } from "@/lib/tts-url";
+import { isVoiceConfigActive, readVoiceConfig } from "@/lib/voice-client";
 import type { BoardKind, LessonDetailDTO, Level, NoteDTO } from "@/lib/types";
 import { cn, formatMinutes } from "@/lib/utils";
 import { LessonPanels, type PanelTab } from "./lesson-panels";
@@ -74,8 +75,12 @@ const GESTURE_BY_KIND: Record<BoardKind, TeacherGesture> = {
 const MemoBlackboard = memo(Blackboard);
 const MemoTeacher = memo(Teacher);
 
-function ttsUrls(text: string, voice: PreferredVoice, lang: string): string[] {
-  return speechUrls(text, voice, lang);
+interface PrefetchEntry {
+  index: number;
+  text: string;
+  voice: PreferredVoice;
+  lang: string;
+  promise: Promise<ResolvedSpeech>;
 }
 
 function rateLabel(r: number): string {
@@ -96,7 +101,7 @@ function formatPages(pages: number[]): string {
 }
 
 /**
- * Lớp học tương tác: thầy Husc giảng từng câu, miệng – cử chỉ tay – bảng phấn – phụ đề
+ * Lớp học tương tác: thầy Minh / cô My giảng từng câu, miệng – cử chỉ tay – bảng phấn – phụ đề
  * chạy theo cùng một tiến độ. Giọng đọc lấy từ /api/tts (có cache), tự chuyển sang
  * giọng tiếng Việt của trình duyệt rồi đến đồng hồ phụ đề nếu máy chủ không khả dụng.
  */
@@ -130,7 +135,7 @@ export function Classroom({
   const sentences = lesson.sentences;
   const currentSentence = sentences[currentIndex] ?? sentences[0] ?? null;
   const lectureDone = lesson.progress.lectureCompleted || finished;
-  // Đổi giữa thầy Husc và cô Husc: đổi cả nhân vật, lời xưng hô trên giao diện lẫn giọng đọc.
+  // Đổi giữa thầy Minh và cô My: đổi cả nhân vật, lời xưng hô trên giao diện lẫn giọng đọc.
   const teacherVariant: TeacherVariant = voice === "co" ? "co" : "thay";
   const teacher = teacherRole(teacherVariant);
 
@@ -169,6 +174,10 @@ export function Classroom({
   // Danh sách đoạn audio của câu hiện tại (bản tĩnh chia câu dài thành nhiều đoạn ≤ 180 ký tự).
   const chunkUrlsRef = useRef<string[]>([]);
   const chunkIdxRef = useRef(0);
+  // Hàm giải phóng blob URL khi dùng giọng AI nâng cao hoặc câu đã đổi.
+  const chunkRevokeRef = useRef<() => void>(() => {});
+  const prefetchRef = useRef<PrefetchEntry | null>(null);
+  const lastFallbackNoticeRef = useRef<string | null>(null);
 
   /* ─────────────────────────── Đồng bộ ref ─────────────────────────── */
 
@@ -223,6 +232,35 @@ export function Classroom({
     }
   }, []);
 
+  const releaseChunks = useCallback(() => {
+    const revoke = chunkRevokeRef.current;
+    chunkRevokeRef.current = () => {};
+    try {
+      revoke();
+    } catch {
+      /* bỏ qua */
+    }
+    chunkUrlsRef.current = [];
+  }, []);
+
+  const discardPrefetch = useCallback(() => {
+    const entry = prefetchRef.current;
+    prefetchRef.current = null;
+    if (entry) {
+      void entry.promise
+        .then((res) => {
+          try {
+            res.revoke();
+          } catch {
+            /* bỏ qua */
+          }
+        })
+        .catch(() => {
+          /* bỏ qua */
+        });
+    }
+  }, []);
+
   const stopAllMedia = useCallback(() => {
     clearRaf();
     clearWatchdog();
@@ -236,7 +274,9 @@ export function Classroom({
         /* bỏ qua */
       }
     }
-  }, [cancelSpeech, clearEndTimer, clearRaf, clearWatchdog]);
+    releaseChunks();
+    discardPrefetch();
+  }, [cancelSpeech, clearEndTimer, clearRaf, clearWatchdog, discardPrefetch, releaseChunks]);
 
   /* ─────────────────────────── Lưu tiến độ ─────────────────────────── */
 
@@ -446,25 +486,36 @@ export function Classroom({
     finishLecture();
   }, [cancelSpeech, clearEndTimer, clearRaf, clearWatchdog, finishLecture, setEngineMode]);
 
-  const prefetchNext = useCallback((index: number, voiceChoice: PreferredVoice, lang: string) => {
-    const next = sentencesRef.current[index + 1];
-    if (!next) {
-      preloadRef.current = null;
-      return;
-    }
-    try {
-      const firstUrl = ttsUrls(next.text, voiceChoice, lang)[0];
-      if (!firstUrl) {
-        preloadRef.current = null;
+  const prefetchNext = useCallback(
+    (index: number, voiceChoice: PreferredVoice, lang: string) => {
+      discardPrefetch();
+      const next = sentencesRef.current[index + 1];
+      if (!next) return;
+      const customActive = typeof window !== "undefined" && isVoiceConfigActive(readVoiceConfig());
+      if (customActive) {
+        const promise = resolveSpeech(next.text, voiceChoice, lang);
+        promise.catch(() => {});
+        prefetchRef.current = {
+          index: index + 1,
+          text: next.text,
+          voice: voiceChoice,
+          lang,
+          promise,
+        };
         return;
       }
-      const pre = new Audio(firstUrl);
-      pre.preload = "auto";
-      preloadRef.current = pre;
-    } catch {
-      /* trình duyệt không cho tạo Audio */
-    }
-  }, []);
+      try {
+        const firstUrl = speechUrls(next.text, voiceChoice, lang)[0];
+        if (!firstUrl) return;
+        const pre = new Audio(firstUrl);
+        pre.preload = "auto";
+        preloadRef.current = pre;
+      } catch {
+        /* trình duyệt không cho tạo Audio */
+      }
+    },
+    [discardPrefetch],
+  );
 
   /** Phát đoạn audio hiện tại của câu (chunkIdxRef) và chuyển dự phòng nếu lỗi. */
   const playCurrentChunk = useCallback(
@@ -515,6 +566,7 @@ export function Classroom({
       clearWatchdog();
       clearEndTimer();
       cancelSpeech();
+      releaseChunks();
 
       idxRef.current = index;
       setCurrentIndex(index);
@@ -529,10 +581,38 @@ export function Classroom({
 
       const voiceChoice = voiceRef.current;
       const lang = langRef.current;
-      const urls = ttsUrls(s.text, voiceChoice, lang);
-      chunkUrlsRef.current = urls;
       chunkIdxRef.current = 0;
-      prefetchNext(index, voiceChoice, lang);
+
+      // Dùng lại kết quả đã tổng hợp sẵn cho câu kế tiếp nếu cùng giọng / ngôn ngữ.
+      const cached = prefetchRef.current;
+      let speechPromise: Promise<ResolvedSpeech>;
+      if (
+        cached &&
+        cached.index === index &&
+        cached.text === s.text &&
+        cached.voice === voiceChoice &&
+        cached.lang === lang
+      ) {
+        prefetchRef.current = null;
+        speechPromise = cached.promise;
+      } else {
+        if (cached) {
+          prefetchRef.current = null;
+          void cached.promise
+            .then((res) => {
+              try {
+                res.revoke();
+              } catch {
+                /* bỏ qua */
+              }
+            })
+            .catch(() => {});
+        }
+        speechPromise = resolveSpeech(s.text, voiceChoice, lang);
+      }
+
+      const customActive = typeof window !== "undefined" && isVoiceConfigActive(readVoiceConfig());
+      const watchdogMs = customActive ? 28_000 : 14_000;
 
       // Nếu giọng đọc treo quá lâu → chuyển sang giọng trình duyệt / phụ đề.
       watchdogRef.current = setTimeout(() => {
@@ -543,14 +623,54 @@ export function Classroom({
         ) {
           startFallback(index, token);
         }
-      }, 14000);
+      }, watchdogMs);
 
-      if (urls.length === 0) {
-        startFallback(index, token);
-        return;
-      }
-      playCurrentChunk(index, token);
-      startAudioLoop(token);
+      void speechPromise.then(
+        (res) => {
+          if (token !== tokenRef.current || idxRef.current !== index) {
+            try {
+              res.revoke();
+            } catch {
+              /* bỏ qua */
+            }
+            return;
+          }
+          if (engineModeRef.current === "speech" || engineModeRef.current === "silent") {
+            try {
+              res.revoke();
+            } catch {
+              /* bỏ qua */
+            }
+            return;
+          }
+          chunkUrlsRef.current = res.urls;
+          chunkRevokeRef.current = res.revoke;
+          chunkIdxRef.current = 0;
+
+          if (res.fallbackReason) {
+            if (lastFallbackNoticeRef.current !== res.fallbackReason) {
+              lastFallbackNoticeRef.current = res.fallbackReason;
+              toast(res.fallbackReason, "info");
+            }
+          } else {
+            lastFallbackNoticeRef.current = null;
+          }
+
+          if (res.urls.length === 0) {
+            startFallback(index, token);
+            return;
+          }
+          playCurrentChunk(index, token);
+          startAudioLoop(token);
+        },
+        () => {
+          if (token === tokenRef.current && idxRef.current === index) {
+            startFallback(index, token);
+          }
+        },
+      );
+
+      prefetchNext(index, voiceChoice, lang);
     },
     [
       cancelSpeech,
@@ -560,9 +680,11 @@ export function Classroom({
       persistIndex,
       playCurrentChunk,
       prefetchNext,
+      releaseChunks,
       setEngineMode,
       startAudioLoop,
       startFallback,
+      toast,
     ],
   );
 
@@ -893,6 +1015,19 @@ export function Classroom({
           /* bỏ qua */
         }
       }
+      try {
+        chunkRevokeRef.current();
+      } catch {
+        /* bỏ qua */
+      }
+      chunkRevokeRef.current = () => {};
+      const pendingPrefetch = prefetchRef.current;
+      prefetchRef.current = null;
+      if (pendingPrefetch) {
+        void pendingPrefetch.promise
+          .then((res) => res.revoke())
+          .catch(() => {});
+      }
       flushOnLeave();
     };
   }, [flushOnLeave]);
@@ -1013,7 +1148,7 @@ export function Classroom({
         : `Cho ${teacher.roleLower} giảng bài`;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5">
       <audio
         ref={audioRef}
         preload="auto"
@@ -1054,15 +1189,16 @@ export function Classroom({
       </div>
 
       {/* Tiêu đề bài học + chọn mức độ */}
-      <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <header className="flex flex-col gap-2.5 lg:flex-row lg:items-end lg:justify-between lg:gap-4">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand">
-            Bài {lesson.order} / {lesson.totalLessons} • {lesson.documentTitle}
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand sm:text-xs sm:tracking-[0.16em]">
+            Bài {lesson.order} / {lesson.totalLessons}
+            <span className="max-sm:hidden"> • {lesson.documentTitle}</span>
           </p>
-          <h1 className="mt-1.5 font-serif text-[1.75rem] font-semibold leading-[1.16] tracking-[-0.02em] text-ink sm:text-[2.05rem]">
+          <h1 className="mt-1 font-serif text-[1.5rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:mt-1.5 sm:text-[2.05rem]">
             {lesson.title}
           </h1>
-          <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-muted">
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] font-medium text-muted sm:mt-2.5 sm:gap-x-4 sm:gap-y-1.5 sm:text-xs">
             <span className="inline-flex items-center gap-1.5">
               <Clock3 className="size-3.5" aria-hidden />
               {formatMinutes(lesson.estimatedMinutes)}
@@ -1110,7 +1246,7 @@ export function Classroom({
                   aria-pressed={active}
                   title={LEVEL_LABELS[lv].hint}
                   className={cn(
-                    "inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-[13px] font-semibold transition sm:px-3.5",
+                    "inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-[13px] font-semibold transition sm:h-9 sm:px-3.5",
                     active
                       ? "bg-primary text-primary-ink shadow-sm"
                       : "text-ink-2 hover:bg-surface-2 hover:text-ink",
@@ -1125,7 +1261,7 @@ export function Classroom({
               );
             })}
           </div>
-          <p className="mt-1.5 text-[11px] leading-relaxed text-muted">
+          <p className="mt-1.5 hidden text-[11px] leading-relaxed text-muted sm:block">
             {LEVEL_LABELS[lesson.level].hint}
           </p>
         </div>
@@ -1133,19 +1269,19 @@ export function Classroom({
 
       {/* ───────── Lớp học ───────── */}
       <section
-        aria-label={`Lớp học của ${teacher.roleLower} Husc`}
-        className="glass-panel overflow-hidden rounded-[28px] p-2.5 sm:p-3.5"
+        aria-label={`Lớp học của ${teacher.title}`}
+        className="glass-panel overflow-hidden rounded-[24px] p-2 sm:rounded-[28px] sm:p-3.5"
       >
         {/* Thanh tiêu đề nhỏ */}
-        <div className="flex items-center justify-between gap-2 px-1.5 pb-3">
+        <div className="flex items-center justify-between gap-2 px-1.5 pb-2 sm:pb-3">
           <div className="flex min-w-0 items-center gap-2">
             <span className="flex shrink-0 gap-1.5" aria-hidden>
               <span className="size-2.5 rounded-full bg-terra/70" />
               <span className="size-2.5 rounded-full bg-accent/80" />
               <span className="size-2.5 rounded-full bg-brand/70" />
             </span>
-            <span className="truncate text-xs font-semibold text-ink-2">
-              Lớp học của {teacher.roleLower} Husc
+            <span className="truncate text-[11.5px] font-semibold text-ink-2 sm:text-xs">
+              Lớp học của {teacher.title}
             </span>
           </div>
           <span
@@ -1156,18 +1292,18 @@ export function Classroom({
           </span>
         </div>
 
-        {/* Sân khấu: bảng phấn + thầy Husc + phụ đề */}
-        <div className="wall-surface relative overflow-hidden rounded-[22px] border border-line/60">
-          <div className="relative px-3 pb-4 pt-4 sm:px-5 sm:pb-5 sm:pt-5">
+        {/* Sân khấu: bảng phấn + thầy/cô + phụ đề */}
+        <div className="wall-surface relative overflow-hidden rounded-[20px] border border-line/60 sm:rounded-[22px]">
+          <div className="relative px-2.5 pb-2.5 pt-2.5 sm:px-5 sm:pb-5 sm:pt-5">
             {currentSentence ? (
               <>
-                <div className="relative z-10 mr-[17%] sm:mr-[22%] lg:mr-[20%]">
+                <div className="relative z-10 sm:mr-[22%] lg:mr-[20%]">
                   <MemoBlackboard
                     note={currentSentence.board}
                     noteKey={`${lesson.level}-${currentSentence.id}`}
                     page={currentSentence.page}
                     caption={
-                      <div className="flex items-start gap-2.5 sm:gap-3.5">
+                      <div className="flex items-start gap-3.5">
                         <div className="flex shrink-0 flex-col items-start gap-1.5">
                           <span className="rounded-md bg-chalk-accent/15 px-2 py-1 font-hand text-[14px] leading-none text-chalk-accent sm:text-base">
                             {PHASE_LABELS[currentSentence.phase]}
@@ -1188,21 +1324,47 @@ export function Classroom({
                     }
                   />
                 </div>
+                {/* Tablet/desktop: thầy/cô đứng bên phải bảng phấn */}
                 <MemoTeacher
-                  key={teacherVariant}
+                  key={`${teacherVariant}-desktop`}
                   decorative
                   variant={teacherVariant}
                   speaking={speaking}
                   gesture={GESTURE_BY_KIND[currentSentence.board.kind] ?? "point"}
-                  className="teacher-enter pointer-events-none absolute bottom-0 right-0 z-20 h-[48%] w-auto drop-shadow-[0_16px_18px_rgba(0,0,0,0.25)] sm:h-[76%] lg:h-[82%]"
+                  className="teacher-enter pointer-events-none absolute bottom-0 right-0 z-20 hidden h-[76%] w-auto drop-shadow-[0_16px_18px_rgba(0,0,0,0.25)] sm:block lg:h-[82%]"
                 />
+                {/* Mobile: bảng phấn trọn chiều ngang, thầy/cô đứng cạnh phụ đề */}
+                <div className="relative z-10 mt-2.5 flex items-end gap-2 sm:hidden">
+                  <div className="min-w-0 flex-1 rounded-2xl border border-chalk/15 bg-[#03182b]/85 px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="rounded-md bg-chalk-accent/15 px-2 py-1 font-hand text-[14px] leading-none text-chalk-accent">
+                        {PHASE_LABELS[currentSentence.phase]}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-chalk-muted">
+                        <BookOpen className="size-3" aria-hidden />
+                        Trang {currentSentence.page}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-[0.96rem] font-medium leading-relaxed text-chalk">
+                      <SubtitleText text={currentSentence.text} progress={progress} active={playing} />
+                    </p>
+                  </div>
+                  <MemoTeacher
+                    key={`${teacherVariant}-mobile`}
+                    decorative
+                    variant={teacherVariant}
+                    speaking={speaking}
+                    gesture={GESTURE_BY_KIND[currentSentence.board.kind] ?? "point"}
+                    className="teacher-enter pointer-events-none -mb-1 -mr-1 h-[112px] w-auto shrink-0 drop-shadow-[0_12px_16px_rgba(0,0,0,0.22)]"
+                  />
+                </div>
                 <div
                   className="pointer-events-none absolute inset-x-0 bottom-0 h-3 bg-gradient-to-b from-transparent to-black/15"
                   aria-hidden
                 />
               </>
             ) : (
-              <div className="flex min-h-[240px] items-center justify-center rounded-2xl bg-board px-6 text-center text-sm text-chalk">
+              <div className="flex min-h-[200px] items-center justify-center rounded-2xl bg-board px-6 text-center text-sm text-chalk sm:min-h-[240px]">
                 Bài giảng này chưa có câu giảng nào.
               </div>
             )}
@@ -1210,7 +1372,7 @@ export function Classroom({
         </div>
 
         {/* Điều khiển */}
-        <div className="px-1 pt-3.5 sm:px-1.5">
+        <div className="px-1 pt-2 sm:px-1.5 sm:pt-3.5">
           {/* Tiến độ từng câu */}
           <div className="flex items-center gap-1" role="group" aria-label="Tiến độ từng câu">
             {sentences.map((s, i) => {
@@ -1220,19 +1382,19 @@ export function Classroom({
                   key={s.id}
                   type="button"
                   onClick={() => goTo(i)}
-                  className="group flex h-5 flex-1 basis-0 items-center"
+                  className="group relative -my-2 flex h-11 flex-1 basis-0 touch-manipulation items-center sm:my-0 sm:h-5"
                   aria-label={`Câu ${i + 1}${i === currentIndex ? " (đang học)" : ""}: ${PHASE_LABELS[s.phase]}`}
                   aria-current={i === currentIndex ? "true" : undefined}
                   title={`Câu ${i + 1}: ${PHASE_LABELS[s.phase]}`}
                 >
                   <span
                     className={cn(
-                      "relative h-1.5 w-full overflow-hidden rounded-full transition-colors",
+                      "relative h-2 w-full overflow-hidden rounded-full transition-colors sm:h-1.5",
                       state === "done"
                         ? "bg-primary/65 group-hover:bg-primary"
                         : state === "current"
-                          ? "bg-surface-3"
-                          : "bg-surface-3 group-hover:bg-line-strong",
+                          ? "bg-line-strong/70"
+                          : "bg-line-strong/70 group-hover:bg-line-strong",
                     )}
                   >
                     {state === "current" ? (
@@ -1247,14 +1409,14 @@ export function Classroom({
             })}
           </div>
 
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 sm:mt-2 sm:gap-x-4 sm:gap-y-3">
             {/* Nút phát */}
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-0.5 sm:gap-1">
               <button
                 type="button"
                 onClick={() => step(-1)}
                 disabled={currentIndex <= 0}
-                className="inline-flex size-9 items-center justify-center rounded-full text-ink-2 transition hover:bg-surface-2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-35"
+                className="inline-flex size-11 items-center justify-center rounded-full text-ink-2 transition hover:bg-surface-2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-35 sm:size-9"
                 aria-label="Câu trước"
                 title="Câu trước (←)"
               >
@@ -1264,7 +1426,7 @@ export function Classroom({
                 type="button"
                 onClick={togglePlay}
                 disabled={sentences.length === 0}
-                className="inline-flex size-12 items-center justify-center rounded-full bg-primary text-primary-ink shadow-[0_12px_24px_-12px_rgba(9, 86, 158,0.9)] transition hover:bg-primary-hover active:scale-95 disabled:opacity-50"
+                className="inline-flex size-13 items-center justify-center rounded-full bg-primary text-primary-ink shadow-[0_12px_24px_-12px_rgba(9, 86, 158,0.9)] transition hover:bg-primary-hover active:scale-95 disabled:opacity-50 sm:size-12"
                 aria-label={playLabel}
                 title={playLabel}
               >
@@ -1280,7 +1442,7 @@ export function Classroom({
                 type="button"
                 onClick={() => step(1)}
                 disabled={currentIndex >= sentences.length - 1}
-                className="inline-flex size-9 items-center justify-center rounded-full text-ink-2 transition hover:bg-surface-2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-35"
+                className="inline-flex size-11 items-center justify-center rounded-full text-ink-2 transition hover:bg-surface-2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-35 sm:size-9"
                 aria-label="Câu sau"
                 title="Câu sau (→)"
               >
@@ -1291,19 +1453,19 @@ export function Classroom({
                 type="button"
                 onClick={replayCurrent}
                 disabled={sentences.length === 0}
-                className="inline-flex size-9 items-center justify-center rounded-full text-ink-2 transition hover:bg-surface-2 hover:text-ink disabled:opacity-35"
+                className="inline-flex size-11 items-center justify-center rounded-full text-ink-2 transition hover:bg-surface-2 hover:text-ink disabled:opacity-35 sm:size-9"
                 aria-label="Nghe lại câu này từ đầu"
                 title="Nghe lại câu này từ đầu"
               >
                 <RotateCcw className="size-[17px]" aria-hidden />
               </button>
-              <span className="ml-1.5 text-xs font-medium tabular-nums text-muted">
+              <span className="ml-1 text-[11.5px] font-medium tabular-nums text-muted sm:ml-1.5 sm:text-xs">
                 Câu {sentences.length ? currentIndex + 1 : 0}/{sentences.length}
               </span>
             </div>
 
             {/* Giọng đọc + tốc độ */}
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-1 flex-wrap items-center justify-end gap-2 sm:flex-none">
               <div
                 className="inline-flex rounded-xl border border-line bg-surface-2 p-0.5"
                 role="group"
@@ -1311,8 +1473,8 @@ export function Classroom({
               >
                 {(
                   [
-                    { id: "thay", label: "Thầy Husc", title: "Đổi sang thầy Husc — giọng trầm ấm" },
-                    { id: "co", label: "Cô Husc", title: "Đổi sang cô Husc — giọng trong trẻo" },
+                    { id: "thay", label: "Thầy Minh", title: "Đổi sang thầy Minh — giọng trầm ấm" },
+                    { id: "co", label: "Cô My", title: "Đổi sang cô My — giọng trong trẻo" },
                   ] as const
                 ).map((v) => {
                   const active = voice === v.id;
@@ -1324,7 +1486,7 @@ export function Classroom({
                       aria-pressed={active}
                       title={v.title}
                       className={cn(
-                        "h-8 rounded-[10px] px-3 text-xs font-semibold transition",
+                        "h-11 rounded-[10px] px-3.5 text-xs font-semibold transition sm:h-8 sm:px-3",
                         active
                           ? "bg-surface text-brand shadow-sm"
                           : "text-muted hover:text-ink",
@@ -1345,7 +1507,7 @@ export function Classroom({
                   onChange={(e) => changeRate(Number(e.target.value))}
                   aria-label="Tốc độ đọc"
                   title="Tốc độ đọc"
-                  className="h-9 cursor-pointer appearance-none rounded-xl border border-line bg-surface-2 pl-8 pr-7 text-xs font-semibold text-ink-2 outline-none transition hover:border-line-strong focus:border-brand focus:ring-4 focus:ring-brand/10"
+                  className="h-11 cursor-pointer appearance-none rounded-xl border border-line bg-surface-2 pl-8 pr-7 text-xs font-semibold text-ink-2 outline-none transition hover:border-line-strong focus:border-brand focus:ring-4 focus:ring-brand/10 sm:h-9"
                 >
                   {RATES.map((r) => (
                     <option key={r} value={r}>
@@ -1362,22 +1524,22 @@ export function Classroom({
           </div>
 
           {/* Ghi chú nhanh + báo lỗi + gợi ý */}
-          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:mt-2.5">
             <p
               className={cn(
-                "flex min-w-0 flex-1 items-start gap-1.5 text-[11px] leading-relaxed",
-                hint.warn ? "text-accent-hover" : "text-muted",
+                "min-w-0 flex-1 items-start gap-1.5 text-[11px] leading-relaxed",
+                hint.warn ? "flex text-accent-hover" : "hidden text-muted sm:flex",
               )}
             >
               <HintIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden />
               <span>{hint.text}</span>
             </p>
-            <div className="flex shrink-0 items-center gap-1">
+            <div className="ml-auto flex shrink-0 items-center gap-1 sm:ml-0">
               <button
                 type="button"
                 onClick={openNotesForCurrent}
                 disabled={!currentSentence}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold text-ink-2 transition hover:bg-surface-2 hover:text-ink disabled:opacity-40"
+                className="inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-[11px] font-semibold text-ink-2 transition hover:bg-surface-2 hover:text-ink disabled:opacity-40 sm:h-8 sm:px-2.5"
               >
                 <StickyNote className="size-3.5" aria-hidden />
                 Ghi chú câu này
@@ -1386,7 +1548,7 @@ export function Classroom({
                 type="button"
                 onClick={() => setReportOpen(true)}
                 disabled={!currentSentence}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold text-muted transition hover:bg-danger-soft hover:text-danger disabled:opacity-40"
+                className="inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-[11px] font-semibold text-muted transition hover:bg-danger-soft hover:text-danger disabled:opacity-40 sm:h-8 sm:px-2.5"
               >
                 <Flag className="size-3.5" aria-hidden />
                 Báo lỗi

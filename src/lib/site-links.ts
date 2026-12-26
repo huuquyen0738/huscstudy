@@ -1,4 +1,4 @@
-/** Liên kết công khai của HuscStudy (web GitHub Pages, APK Android, mã nguồn). */
+/** Liên kết công khai của EduFlow (web GitHub Pages, APK Android, mã nguồn). */
 
 export const WEBSITE_URL = "https://huuquyen0738.github.io/huscstudy/";
 export const REPO_URL = "https://github.com/huuquyen0738/huscstudy";

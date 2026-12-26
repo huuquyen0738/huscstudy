@@ -27,14 +27,16 @@ export async function GET(req: Request) {
         "Content-Length": String(result.buffer.length),
         "Cache-Control": "private, max-age=31536000, immutable",
         "X-TTS-Provider": result.provider,
+        "X-TTS-Voice": encodeURIComponent(result.voice),
         "X-TTS-Cache": result.cached ? "hit" : "miss",
+        ...(result.fallbackFrom ? { "X-TTS-Fallback-From": result.fallbackFrom } : {}),
       },
     });
   } catch {
     return jsonError(
       503,
       "TTS_UNAVAILABLE",
-      "Giọng đọc máy chủ tạm thời không khả dụng. HuscStudy sẽ chuyển sang giọng đọc dự phòng.",
+      "Giọng đọc máy chủ tạm thời không khả dụng. EduFlow sẽ chuyển sang giọng đọc dự phòng.",
     );
   }
 }

@@ -1,8 +1,8 @@
 {
-  "name": "huscstudy",
+  "name": "eduflow",
   "version": "1.0.0",
   "private": true,
-  "description": "HuscStudy — biến tài liệu thành bài giảng dễ hiểu, có thầy đồng hành.",
+  "description": "EduFlow — học tập theo một lộ trình liền mạch: biến tài liệu dài dòng thành lộ trình học ngắn gọn.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

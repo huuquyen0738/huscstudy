@@ -1,4 +1,4 @@
-# Render Blueprint mẫu cho HuscStudy.
+# Render Blueprint mẫu cho EduFlow.
 # Lưu ý: ổ đĩa gắn ngoài (disk) yêu cầu gói trả phí của Render (plan: starter).
 # Nếu dùng gói free, hãy bỏ khối `disk` — dữ liệu sẽ chỉ nằm ở ổ tạm và mất khi deploy/khởi động lại.
 services:

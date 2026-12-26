@@ -3,180 +3,111 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
-  FileText,
-  Hand,
   ListOrdered,
   MessageCircleQuestion,
-  Presentation,
   Repeat,
-  ShieldCheck,
   SlidersHorizontal,
-  Smile,
   Sparkles,
   UploadCloud,
-  Captions,
-  Sparkle,
   type LucideIcon,
 } from "lucide-react";
 import { TeacherDemo } from "./teacher-demo";
 
-/* ──────────────────────────── Dải cam kết ──────────────────────────── */
-
-export function TrustStrip() {
-  const items: { big: string; unit: string; text: string; icon: LucideIcon }[] = [
-    { big: "4", unit: "định dạng", text: "PDF · DOCX · PPTX · TXT", icon: FileText },
-    { big: "5", unit: "bước lên lớp", text: "Mở đầu → Giảng → Ví dụ → Hỏi → Tóm tắt", icon: ListOrdered },
-    { big: "3", unit: "mức độ học", text: "Dễ hơn · Bình thường · Sâu hơn", icon: SlidersHorizontal },
-    { big: "0", unit: "tài khoản", text: "Khảo sát 30 giây là vào lớp", icon: ShieldCheck },
-  ];
-  return (
-    <section className="glass-surface border-y border-line/70" aria-label="HuscStudy làm được gì">
-      <div className="mx-auto grid max-w-7xl grid-cols-2 divide-line lg:grid-cols-4 lg:divide-x">
-        {items.map((item) => (
-          <div
-            key={item.unit}
-            className="flex items-center gap-3.5 border-b border-line px-4 py-6 last:border-b-0 sm:gap-4 sm:px-7 lg:border-b-0 lg:px-8"
-          >
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand">
-              <item.icon className="size-5" aria-hidden />
-            </span>
-            <div className="min-w-0">
-              <p className="flex items-baseline gap-1.5">
-                <span className="font-serif text-3xl font-semibold leading-none text-ink">{item.big}</span>
-                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-brand">{item.unit}</span>
-              </p>
-              <p className="mt-1.5 text-xs leading-snug text-muted sm:text-[13px]">{item.text}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-/* ──────────────────────────── Cách hoạt động ──────────────────────────── */
+/* ──────────────────────────── Tiêu đề mục ──────────────────────────── */
 
 function SectionHeading({
   eyebrow,
   title,
   description,
   align = "center",
-  light = false,
 }: {
   eyebrow: string;
   title: React.ReactNode;
   description?: string;
   align?: "center" | "left";
-  light?: boolean;
 }) {
   return (
     <div className={align === "center" ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
-      <span
-        className={
-          light
-            ? "inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[#f8cc70]"
-            : "inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.18em] text-brand"
-        }
-      >
-        <span className={light ? "h-px w-6 bg-[#f8cc70]/70" : "h-px w-6 bg-brand/50"} aria-hidden />
+      <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.18em] text-brand">
+        <span className="h-px w-6 bg-brand/50" aria-hidden />
         {eyebrow}
       </span>
-      <h2
-        className={
-          light
-            ? "mt-4 font-serif text-3xl font-semibold leading-[1.12] tracking-[-0.02em] text-[#f6fbff] sm:text-4xl lg:text-[2.85rem]"
-            : "mt-4 font-serif text-3xl font-semibold leading-[1.12] tracking-[-0.02em] text-ink sm:text-4xl lg:text-[2.7rem]"
-        }
-      >
+      <h2 className="mt-4 font-serif text-3xl font-semibold leading-[1.14] tracking-[-0.02em] text-ink sm:text-4xl">
         {title}
       </h2>
       {description ? (
-        <p
-          className={
-            light
-              ? "mt-4 text-base leading-relaxed text-[#d3e7f8] sm:text-[1.05rem]"
-              : "mt-4 text-base leading-relaxed text-ink-2 sm:text-[1.05rem]"
-          }
-        >
-          {description}
-        </p>
+        <p className="mt-3 text-base leading-relaxed text-ink-2">{description}</p>
       ) : null}
     </div>
   );
 }
 
+/* ──────────────────────────── Cách hoạt động ──────────────────────────── */
+
 export function HowItWorks() {
-  const steps = [
+  const steps: {
+    n: string;
+    icon: LucideIcon;
+    title: string;
+    text: string;
+    tone: string;
+  }[] = [
     {
       n: "01",
       icon: UploadCloud,
-      title: "Tải tài liệu của em lên",
-      text: "Kéo thả một tệp PDF, DOCX, PPTX hoặc TXT. Thầy đọc từng trang, tách ý và kiểm tra xem tài liệu có đủ chữ để dạy không. File có mật khẩu hay ảnh scan sẽ được báo rõ ngay, không treo vô cớ.",
-      chip: "Đọc và kiểm tra trong vài giây",
+      title: "Tải tài liệu lên",
+      text: "Kéo thả một tệp PDF, DOCX, PPTX hoặc TXT. EduFlow đọc từng trang, tách ý và nói rõ nếu tệp không đủ chữ để dạy.",
       tone: "bg-terra-soft text-terra",
     },
     {
       n: "02",
       icon: Sparkles,
-      title: "Thầy soạn bài giảng 5 bước",
-      text: "Mỗi bài có mở đầu gây tò mò, phần giải thích bám sát từng ý trong tài liệu, ví dụ minh hoạ ghi rõ “Thầy tự thêm”, một câu hỏi để em ngẫm và 3 ý chính để nhớ.",
-      chip: "Luôn trích số trang nguồn",
+      title: "Nhận lộ trình 5 bước",
+      text: "Mở đầu, giảng giải, ví dụ, câu hỏi rồi tóm tắt — mọi ý đều bám sát tài liệu của em và trích rõ số trang.",
       tone: "bg-brand-soft text-brand",
     },
     {
       n: "03",
       icon: BookOpen,
-      title: "Học – kiểm tra – ôn tập",
-      text: "Nghe thầy giảng với bảng phấn và phụ đề chạy chữ, làm 3 câu kiểm tra có giải thích tức thì. Câu nào sai, thầy tự nhắc em ôn lại sau 1, 3 rồi 7 ngày.",
-      chip: "Nhớ lâu, khỏi học dồn",
+      title: "Học, kiểm tra, ôn lại",
+      text: "Nghe thầy Minh hoặc cô My giảng kèm bảng phấn, làm 3 câu kiểm tra có giải thích và để EduFlow nhắc ôn sau 1 · 3 · 7 ngày.",
       tone: "bg-accent-soft text-accent-hover",
     },
   ];
 
   return (
-    <section id="cach-hoat-dong" className="relative scroll-mt-24 py-20 sm:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="cach-hoat-dong" className="relative scroll-mt-24 py-16 sm:py-24">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="Cách hoạt động"
           title={
             <>
-              Từ một tệp tài liệu đến buổi học trọn vẹn,{" "}
-              <span className="italic text-brand">chỉ trong vài phút.</span>
+              Ba bước, một{" "}
+              <span className="italic text-brand">lộ trình liền mạch.</span>
             </>
           }
-          description="Em không cần soạn đề cương, không cần tự tóm tắt. Đưa tài liệu cho thầy — phần còn lại thầy lo."
+          description="Em không cần soạn đề cương hay tự tóm tắt. Đưa tài liệu cho EduFlow — phần còn lại để thầy lo."
         />
 
-        <div className="mt-12 grid gap-5 md:grid-cols-3 lg:gap-6">
-          {steps.map((step, i) => (
-            <article
+        <ol className="mt-11 grid gap-4 md:grid-cols-3">
+          {steps.map((step) => (
+            <li
               key={step.n}
-              className="glass-card group relative flex flex-col overflow-hidden rounded-[26px] p-6 transition-all duration-300 hover:-translate-y-1 sm:p-7"
+              className="glass-card flex flex-col rounded-[26px] p-6 transition-transform duration-300 hover:-translate-y-0.5"
             >
               <div className="flex items-center justify-between">
-                <span className={`flex size-12 items-center justify-center rounded-2xl ${step.tone}`}>
-                  <step.icon className="size-5.5" aria-hidden />
+                <span className={`flex size-11 items-center justify-center rounded-2xl ${step.tone}`}>
+                  <step.icon className="size-5" aria-hidden />
                 </span>
-                <span className="font-serif text-4xl font-semibold italic leading-none text-line-strong/80 transition group-hover:text-brand/30">
-                  {step.n}
-                </span>
+                <span className="font-serif text-sm font-semibold italic text-muted/70">{step.n}</span>
               </div>
-              <h3 className="mt-6 font-serif text-[1.4rem] font-semibold leading-snug tracking-[-0.01em] text-ink">
+              <h3 className="mt-5 font-serif text-xl font-semibold leading-snug tracking-[-0.01em] text-ink">
                 {step.title}
               </h3>
-              <p className="mt-2.5 text-[0.95rem] leading-relaxed text-ink-2">{step.text}</p>
-              <div className="mt-5 flex items-center gap-2 border-t border-line pt-4 text-xs font-semibold text-ink-2">
-                <CheckCircle2 className="size-4 shrink-0 text-brand" aria-hidden />
-                {step.chip}
-                {i < steps.length - 1 ? (
-                  <ArrowRight className="ml-auto size-4 text-muted/70" aria-hidden />
-                ) : (
-                  <Sparkle className="ml-auto size-4 text-accent" aria-hidden />
-                )}
-              </div>
-            </article>
+              <p className="mt-2 text-[0.93rem] leading-relaxed text-ink-2">{step.text}</p>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   );
@@ -186,60 +117,52 @@ export function HowItWorks() {
 
 export function DemoSection() {
   const points = [
-    "Miệng thầy mở khép theo từng âm tiết, gật đầu nhẹ khi đang giảng",
-    "Bảng phấn đổi nội dung theo từng ý: gạch đầu dòng, từ khoá, ví dụ, câu hỏi",
-    "Từ đang đọc được tô sáng ngay trên phụ đề, em nhìn là theo kịp",
-    "Cử chỉ tay thay đổi theo hoạt động: chào, chỉ bảng, đặt câu hỏi",
+    "Bảng phấn đổi nội dung theo từng ý, ghi rõ khi thầy thêm ví dụ minh hoạ.",
+    "Phụ đề tô sáng đúng từ đang đọc — nhìn là theo kịp bài giảng.",
+    "Thử đổi giữa Thầy Minh và Cô My để xem cả nhân vật lẫn giọng đọc thay đổi.",
   ];
   return (
-    <section id="xem-thu" className="deep-sky relative scroll-mt-16 overflow-hidden py-20 sm:py-28">
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.14]"
-        style={{
-          backgroundImage: "radial-gradient(circle at 1px 1px, #fff 1px, transparent 0)",
-          backgroundSize: "24px 24px",
-        }}
-        aria-hidden
-      />
-      <div className="pointer-events-none absolute -left-24 top-10 size-80 rounded-full bg-accent/25 blur-3xl" aria-hidden />
-      <div className="pointer-events-none absolute -bottom-24 right-0 size-96 rounded-full bg-[#7bd3f9]/25 blur-3xl" aria-hidden />
-
-      <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14 lg:px-8">
+    <section
+      id="xem-thu"
+      className="relative scroll-mt-20 border-y border-line/60 bg-surface/35 py-16 sm:py-24"
+    >
+      <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[0.88fr_1.12fr] lg:gap-12 lg:px-8">
         <div>
           <SectionHeading
-            light
             align="left"
-            eyebrow="Xem thầy giảng thử"
+            eyebrow="Xem giảng thử"
             title={
               <>
-                Thầy nói đến đâu, bảng phấn và phụ đề{" "}
-                <span className="italic text-[#f8cc70]">theo đến đó.</span>
+                Thầy đọc đến đâu, bảng phấn và phụ đề{" "}
+                <span className="italic text-brand">theo đến đó.</span>
               </>
             }
-            description="HuscStudy không chỉ đọc văn bản. Cả lớp học là một cảnh diễn đồng bộ: giọng đọc, khuôn mặt, cử chỉ, bảng phấn và phụ đề cùng tiến theo từng câu."
+            description="Không chỉ đọc lại văn bản: giọng đọc, cử chỉ, bảng phấn và phụ đề cùng tiến theo từng câu giảng."
           />
-          <ul className="mt-7 space-y-3.5">
+          <ul className="mt-6 space-y-3">
             {points.map((p) => (
-              <li key={p} className="flex items-start gap-3 text-[0.95rem] leading-relaxed text-[#e3f2fd] sm:text-base">
-                <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-[#f8cc70]" aria-hidden />
+              <li
+                key={p}
+                className="flex items-start gap-2.5 text-[0.95rem] leading-relaxed text-ink-2"
+              >
+                <CheckCircle2 className="mt-0.5 size-[18px] shrink-0 text-brand" aria-hidden />
                 <span>{p}</span>
               </li>
             ))}
           </ul>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div className="mt-7 flex flex-wrap items-center gap-3">
             <Link
               href="/thu-vien"
-              className="inline-flex h-12 items-center gap-2 rounded-full bg-[#f6fbff] px-6 text-sm font-semibold text-[#0a3c66] shadow-[0_16px_30px_-18px_rgba(0,0,0,0.6)] transition hover:bg-white active:scale-[0.98]"
+              className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-ink shadow-[0_16px_30px_-18px_rgba(9,86,158,0.9)] transition hover:bg-primary-hover active:scale-[0.98]"
             >
               Vào lớp học thật
               <ArrowRight className="size-4" aria-hidden />
             </Link>
-            <span className="text-sm text-[#b9d8f0]">Tài liệu mẫu đã soạn sẵn — không cần tải gì.</span>
+            <span className="text-sm text-muted">Tài liệu mẫu soạn sẵn — không cần tải gì.</span>
           </div>
         </div>
 
         <div className="relative">
-          <div className="pointer-events-none absolute -inset-3 rounded-[34px] border border-white/10" aria-hidden />
           <TeacherDemo />
         </div>
       </div>
@@ -254,21 +177,19 @@ function FeatureCard({
   title,
   children,
   visual,
-  className,
   tone = "surface",
 }: {
   icon: LucideIcon;
   title: string;
   children: React.ReactNode;
   visual?: React.ReactNode;
-  className?: string;
   tone?: "surface" | "mint" | "cream";
 }) {
   return (
     <article
-      className={`glass-card group relative flex flex-col overflow-hidden rounded-[26px] p-6 transition-all duration-300 hover:-translate-y-0.5 ${
+      className={`glass-card group flex flex-col rounded-[26px] p-6 ${
         tone === "mint" ? "glass-tone-mint" : tone === "cream" ? "glass-tone-cream" : ""
-      } ${className ?? ""}`}
+      }`}
     >
       <div className="flex items-center gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface text-brand shadow-sm dark:bg-surface-2">
@@ -287,91 +208,46 @@ function FeatureCard({
 export function FeaturesSection() {
   const phases = ["Mở đầu", "Giảng giải", "Ví dụ", "Dừng suy nghĩ", "Tóm tắt"];
   return (
-    <section id="tinh-nang" className="relative scroll-mt-24 py-20 sm:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="tinh-nang" className="relative scroll-mt-24 py-16 sm:py-24">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="Tính năng"
           title={
             <>
-              Mọi thứ em cần để <span className="italic text-brand">hiểu bài ngay tại lớp.</span>
+              Gọn gàng, nhưng đủ để{" "}
+              <span className="italic text-brand">hiểu bài ngay tại lớp.</span>
             </>
           }
-          description="Không phải một chatbot trả lời vu vơ, mà là cả một quy trình học đi từ đọc tài liệu, giảng giải, kiểm tra đến nhắc ôn đúng lúc."
+          description="Từ đọc tài liệu, giảng giải, kiểm tra đến nhắc ôn đúng lúc — tất cả trong một lộ trình."
         />
 
-        <div className="mt-12 grid gap-4 md:grid-cols-6 sm:gap-5">
-          <FeatureCard
-            icon={Presentation}
-            title="Thầy nói và viết bảng cùng lúc"
-            tone="mint"
-            className="md:col-span-3"
-            visual={
-              <div className="flex flex-wrap gap-2">
-                {[
-                  { icon: Smile, label: "Miệng mở khép" },
-                  { icon: Hand, label: "Cử chỉ tay" },
-                  { icon: Presentation, label: "Bảng phấn động" },
-                  { icon: Captions, label: "Phụ đề tô sáng" },
-                ].map((x) => (
-                  <span
-                    key={x.label}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-brand/15 bg-surface/80 px-3 py-1.5 text-xs font-semibold text-ink-2 dark:bg-surface-2/80"
-                  >
-                    <x.icon className="size-3.5 text-brand" aria-hidden />
-                    {x.label}
-                  </span>
-                ))}
-              </div>
-            }
-          >
-            Giọng đọc, khuôn mặt thầy, cử chỉ tay, nội dung bảng phấn và phụ đề cùng chạy theo
-            từng câu giảng. Em vừa nghe, vừa nhìn — hiểu nhanh hơn chỉ đọc chữ.
-          </FeatureCard>
-
+        <div className="mt-11 grid gap-4 md:grid-cols-2">
           <FeatureCard
             icon={ListOrdered}
-            title="Bài giảng 5 bước chuẩn sư phạm"
-            className="md:col-span-3"
+            title="Lộ trình 5 bước, bám sát tài liệu"
+            tone="mint"
             visual={
-              <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-2">
+              <ol className="flex flex-wrap items-center gap-1.5">
                 {phases.map((phase, i) => (
-                  <li key={phase} className="flex items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-2.5 py-1.5 text-xs font-semibold text-ink-2">
+                  <li key={phase}>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-surface/80 px-2.5 py-1.5 text-xs font-semibold text-ink-2 dark:bg-surface-2/80">
                       <span className="flex size-4.5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-ink">
                         {i + 1}
                       </span>
                       {phase}
                     </span>
-                    {i < phases.length - 1 ? <span className="h-px w-2 bg-line-strong" aria-hidden /> : null}
                   </li>
                 ))}
               </ol>
             }
           >
-            Mỗi bài luôn đi theo một nhịp quen thuộc: gợi tò mò, giảng từng ý, lấy ví dụ, dừng lại
-            hỏi em một câu, rồi chốt 3 ý chính và chuyển bài.
-          </FeatureCard>
-
-          <FeatureCard
-            icon={SlidersHorizontal}
-            title="Ba mức độ vừa sức"
-            className="md:col-span-2"
-            visual={
-              <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-surface-2 p-1.5 text-center text-[11px] font-semibold">
-                <span className="rounded-lg px-1 py-1.5 text-muted">Dễ hơn</span>
-                <span className="rounded-lg bg-primary px-1 py-1.5 text-primary-ink shadow-sm">Bình thường</span>
-                <span className="rounded-lg px-1 py-1.5 text-muted">Sâu hơn</span>
-              </div>
-            }
-          >
-            Cùng một tài liệu nhưng em chọn được nhịp học: lược bớt ý phụ khi mới bắt đầu, hoặc đào
-            sâu thêm khi đã nắm chắc.
+            Mỗi bài đi từ gợi tò mò, giảng từng ý, lấy ví dụ, dừng hỏi em một câu rồi chốt ý chính.
+            EduFlow chỉ dạy điều có trong tài liệu và trích rõ số trang.
           </FeatureCard>
 
           <FeatureCard
             icon={MessageCircleQuestion}
-            title="Hỏi thầy, bám sát tài liệu"
-            className="md:col-span-2"
+            title="Hỏi đáp & phân tích bằng AI"
             visual={
               <div className="space-y-2 text-xs">
                 <p className="ml-auto w-fit max-w-[92%] rounded-2xl rounded-br-md bg-primary px-3 py-2 font-medium text-primary-ink">
@@ -383,17 +259,33 @@ export function FeaturesSection() {
               </div>
             }
           >
-            Gõ bất kỳ thắc mắc nào trong lúc học. Thầy tìm câu trả lời ngay trong tài liệu của em và
-            luôn trích số trang — không bịa ngoài tài liệu.
+            Gõ bất kỳ thắc mắc nào khi đang học, hoặc xem phân tích tổng quan, chủ đề và thuật ngữ.
+            Câu trả lời luôn bám tài liệu của em, kèm số trang — không bịa ngoài tài liệu.
+          </FeatureCard>
+
+          <FeatureCard
+            icon={SlidersHorizontal}
+            title="Ba mức độ vừa sức"
+            visual={
+              <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-surface-2 p-1.5 text-center text-[11px] font-semibold">
+                <span className="rounded-lg px-1 py-1.5 text-muted">Dễ hơn</span>
+                <span className="rounded-lg bg-primary px-1 py-1.5 text-primary-ink shadow-sm">
+                  Bình thường
+                </span>
+                <span className="rounded-lg px-1 py-1.5 text-muted">Sâu hơn</span>
+              </div>
+            }
+          >
+            Cùng một tài liệu nhưng em chọn được nhịp học: lược bớt ý phụ khi mới bắt đầu, hoặc đào
+            sâu thêm khi đã nắm chắc.
           </FeatureCard>
 
           <FeatureCard
             icon={Repeat}
-            title="Ôn tập ngắt quãng 1 · 3 · 7 ngày"
+            title="Kiểm tra & ôn tập 1 · 3 · 7 ngày"
             tone="cream"
-            className="md:col-span-2"
             visual={
-              <div className="flex items-center justify-between rounded-xl bg-surface/80 px-3 py-2.5 text-center dark:bg-surface-2/80">
+              <div className="flex items-center justify-between rounded-xl bg-surface/80 px-3 py-2.5 dark:bg-surface-2/80">
                 {[
                   { d: "1", label: "ngày" },
                   { d: "3", label: "ngày" },
@@ -410,49 +302,15 @@ export function FeaturesSection() {
               </div>
             }
           >
-            Câu sai được thầy lên lịch hỏi lại sau 1, 3 rồi 7 ngày. Đúng liên tiếp là câu đó được
-            xếp vào “đã thuộc” và gỡ khỏi lịch ôn.
-          </FeatureCard>
-
-          <FeatureCard
-            icon={FileText}
-            title="Ghi chú dính liền câu giảng"
-            className="md:col-span-3"
-            visual={
-              <div className="rounded-xl border border-line bg-surface-2 px-3.5 py-3">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">Ghi chú của em</p>
-                <p className="mt-1.5 border-l-2 border-accent pl-2.5 text-sm font-medium leading-relaxed text-ink">
-                  Nhớ ý: màng sinh chất có tính thấm chọn lọc.
-                </p>
-                <p className="mt-1.5 pl-2.5 text-[11px] text-muted">Gắn với câu giảng • Trang 5</p>
-              </div>
-            }
-          >
-            Nghe đến đâu ghi chú đến đó — mỗi ghi chú gắn với đúng câu thầy vừa nói, mở lại trong
-            tab Ghi chú là thấy nguyên đoạn tương ứng.
-          </FeatureCard>
-
-          <FeatureCard
-            icon={Sparkles}
-            title="Tiến độ rõ ràng mỗi ngày"
-            className="md:col-span-3"
-            visual={
-              <div className="flex items-end justify-between gap-2 rounded-xl border border-line bg-surface-2 px-4 pb-3 pt-4 h-[72px]">
-                {[34, 58, 30, 72, 48, 88, 64].map((h, i) => (
-                  <span
-                    key={i}
-                    className={`w-full rounded-t-md ${i === 5 ? "bg-accent" : i === 6 ? "bg-primary" : "bg-brand/35"}`}
-                    style={{ height: `${h}%` }}
-                    aria-hidden
-                  />
-                ))}
-              </div>
-            }
-          >
-            Chuỗi ngày học, thời gian học, độ chính xác khi kiểm tra và lộ trình từng tài liệu — tất
-            cả gọn trong một trang để em thấy mình đang tiến bộ mỗi ngày.
+            Ba câu hỏi kiểm tra ngay sau bài giảng, giải thích tức thì. Câu nào sai, EduFlow tự nhắc em
+            ôn lại sau 1, 3 rồi 7 ngày để nhớ lâu.
           </FeatureCard>
         </div>
+
+        <p className="mx-auto mt-7 max-w-2xl text-center text-xs leading-relaxed text-muted">
+          Kèm ghi chú gắn câu giảng, tiến độ học mỗi ngày, giọng đọc tự nhiên tuỳ chọn và dữ liệu lưu
+          ngay trên thiết bị của em.
+        </p>
       </div>
     </section>
   );

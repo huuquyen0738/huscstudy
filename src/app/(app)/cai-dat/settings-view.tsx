@@ -16,6 +16,7 @@ import {
   Save,
   ShieldCheck,
   SlidersHorizontal,
+  Sparkles,
   Square,
   Sun,
   Target,
@@ -44,9 +45,27 @@ import {
   STUDENT_YEARS,
 } from "@/lib/constants";
 import { readThemeChoice, saveThemeChoice, subscribeTheme, type ThemeChoice } from "@/lib/theme";
-import { speechUrl } from "@/lib/tts-url";
+import { resolveSpeech } from "@/lib/tts-url";
+import {
+  clearVoiceConfig,
+  DEFAULT_VOICE_CONFIG,
+  isVoiceConfigActive,
+  readVoiceConfig,
+  saveVoiceConfig,
+  VOICE_DEFAULTS,
+  type ClientVoiceProvider,
+  type VoiceConfig,
+} from "@/lib/voice-client";
 import type { LearnerType, UserPublic } from "@/lib/types";
 import { cn } from "@/lib/utils";
+
+const VOICE_PROVIDER_OPTIONS: { value: ClientVoiceProvider; label: string; hint: string }[] = [
+  { value: "auto", label: "Mặc định", hint: "Giọng có sẵn (máy chủ / Google TTS)" },
+  { value: "openai", label: "OpenAI", hint: "gpt-4o-mini-tts — tự nhiên, giàu cảm xúc" },
+  { value: "elevenlabs", label: "ElevenLabs", hint: "Giọng đọc truyền cảm, tự nhiên" },
+  { value: "gcloud", label: "Google Cloud", hint: "vi-VN-Neural2 — giọng miền Bắc rõ ràng" },
+  { value: "azure", label: "Azure Speech", hint: "vi-VN-NamMinh / HoaiMy — ấm áp" },
+];
 
 const RATES = [0.8, 1, 1.15, 1.3];
 const GOALS = [1, 2, 3, 4, 5, 6];
@@ -119,6 +138,66 @@ export function SettingsView({ user }: { user: UserPublic }) {
   const [previewing, setPreviewing] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
   const previewRef = useRef<HTMLAudioElement | null>(null);
+  const previewRevokeRef = useRef<() => void>(() => {});
+  const previewTokenRef = useRef(0);
+
+  /* ───────── Giọng AI nâng cao (khoá lưu cục bộ trên thiết bị) ───────── */
+  const [voiceCfgState, setVoiceCfgState] = useState<{
+    cfg: VoiceConfig;
+    loaded: boolean;
+  }>({ cfg: DEFAULT_VOICE_CONFIG, loaded: false });
+  const voiceCfg = voiceCfgState.cfg;
+  const voiceCfgLoaded = voiceCfgState.loaded;
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      setVoiceCfgState({ cfg: readVoiceConfig(), loaded: true });
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, []);
+  const setVoiceCfg = useCallback(
+    (updater: VoiceConfig | ((prev: VoiceConfig) => VoiceConfig)) => {
+      setVoiceCfgState((prev) => ({
+        cfg:
+          typeof updater === "function"
+            ? (updater as (prev: VoiceConfig) => VoiceConfig)(prev.cfg)
+            : updater,
+        loaded: true,
+      }));
+    },
+    [],
+  );
+  const voiceAiActive = isVoiceConfigActive(voiceCfg);
+  const voiceDefaults =
+    voiceCfg.provider === "auto" ? null : VOICE_DEFAULTS[voiceCfg.provider];
+
+  function updateVoiceCfg(patch: Partial<VoiceConfig>) {
+    setVoiceCfg((prev) => ({ ...prev, ...patch }));
+  }
+
+  function handleSaveVoiceCfg() {
+    if (voiceCfg.provider === "auto") {
+      clearVoiceConfig();
+      setVoiceCfg(DEFAULT_VOICE_CONFIG);
+      toast("Đã chuyển về giọng đọc mặc định.", "info");
+      return;
+    }
+    if (!voiceCfg.apiKey.trim()) {
+      toast("Em cần nhập khoá API của nhà cung cấp giọng đọc trước khi lưu nhé.", "error");
+      return;
+    }
+    saveVoiceConfig(voiceCfg);
+    toast(
+      `Đã lưu giọng ${voiceDefaults?.label ?? "AI"}. Em bấm “Nghe thử giọng đọc” để cảm nhận nhé.`,
+      "success",
+    );
+  }
+
+  function handleClearVoiceCfg() {
+    clearVoiceConfig();
+    setVoiceCfg(DEFAULT_VOICE_CONFIG);
+    setPreviewError(null);
+    toast("Đã xoá cấu hình giọng nâng cao khỏi thiết bị này.", "info");
+  }
 
   /* ───────── Giao diện ───────── */
   const theme = useSyncExternalStore<ThemeChoice>(subscribeTheme, readThemeChoice, getServerTheme);
@@ -129,6 +208,14 @@ export function SettingsView({ user }: { user: UserPublic }) {
   const [resetting, setResetting] = useState(false);
 
   const stopPreview = useCallback(() => {
+    previewTokenRef.current += 1;
+    const revoke = previewRevokeRef.current;
+    previewRevokeRef.current = () => {};
+    try {
+      revoke();
+    } catch {
+      /* bỏ qua */
+    }
     const audio = previewRef.current;
     previewRef.current = null;
     if (audio) {
@@ -144,6 +231,14 @@ export function SettingsView({ user }: { user: UserPublic }) {
 
   useEffect(() => {
     return () => {
+      previewTokenRef.current += 1;
+      const revoke = previewRevokeRef.current;
+      previewRevokeRef.current = () => {};
+      try {
+        revoke();
+      } catch {
+        /* bỏ qua */
+      }
       const audio = previewRef.current;
       previewRef.current = null;
       if (audio) {
@@ -251,20 +346,38 @@ export function SettingsView({ user }: { user: UserPublic }) {
     }
     setPreviewError(null);
     stopPreview();
+    const token = previewTokenRef.current;
     setPreviewing(true);
     try {
-      const audio = new Audio(speechUrl(PREVIEW_TEXT, voice, "vi"));
+      const speech = await resolveSpeech(PREVIEW_TEXT, voice, "vi");
+      if (token !== previewTokenRef.current) {
+        speech.revoke();
+        return;
+      }
+      if (speech.urls.length === 0) {
+        speech.revoke();
+        setPreviewing(false);
+        setPreviewError("Chưa lấy được giọng đọc để nghe thử. Em thử lại giúp thầy nhé.");
+        return;
+      }
+      if (speech.fallbackReason) setPreviewError(speech.fallbackReason);
+      previewRevokeRef.current = speech.revoke;
+      const audio = new Audio(speech.urls[0]);
       previewRef.current = audio;
       audio.playbackRate = Math.min(2, Math.max(0.5, rate));
       audio.onended = () => {
         if (previewRef.current === audio) {
           previewRef.current = null;
+          speech.revoke();
+          previewRevokeRef.current = () => {};
           setPreviewing(false);
         }
       };
       audio.onerror = () => {
         if (previewRef.current === audio) {
           previewRef.current = null;
+          speech.revoke();
+          previewRevokeRef.current = () => {};
           setPreviewing(false);
           setPreviewError(
             "Chưa nghe thử được giọng đọc máy chủ. Trong lớp học, thầy sẽ tự chuyển sang giọng tiếng Việt có sẵn trên trình duyệt của em.",
@@ -272,14 +385,16 @@ export function SettingsView({ user }: { user: UserPublic }) {
         }
       };
       await audio.play();
-    } catch {
+    } catch (err) {
+      if (token !== previewTokenRef.current) return;
       if (previewRef.current) {
-        previewRef.current = null;
-        setPreviewing(false);
-        setPreviewError(
-          "Trình duyệt chưa cho phát âm thanh. Em thử bấm lại, hoặc kiểm tra loa của máy nhé.",
-        );
+        stopPreview();
       }
+      const message =
+        err instanceof Error && err.name === "NotAllowedError"
+          ? "Trình duyệt chưa cho phát âm thanh. Em thử bấm lại, hoặc kiểm tra loa của máy nhé."
+          : "Chưa phát được giọng đọc. Em kiểm tra khoá API / kết nối mạng rồi thử lại nhé.";
+      setPreviewError(message);
     }
   }
 
@@ -329,7 +444,7 @@ export function SettingsView({ user }: { user: UserPublic }) {
         </h1>
         <p className="mt-2 max-w-2xl text-[0.95rem] leading-relaxed text-ink-2">
           Chỉnh hồ sơ, mục tiêu mỗi ngày, giọng thầy đọc và giao diện sao cho hợp với em nhất. Mọi
-          thay đổi được lưu ngay trên máy chủ HuscStudy của em.
+          thay đổi được lưu ngay trên EduFlow của em.
         </p>
       </header>
 
@@ -607,7 +722,7 @@ export function SettingsView({ user }: { user: UserPublic }) {
               Giọng đọc &amp; âm thanh
             </h2>
             <p className="mt-1 text-[13px] leading-relaxed text-ink-2">
-              Chọn thầy Husc hoặc cô Husc — nhân vật trong lớp học, lời xưng hô và giọng đọc sẽ đổi
+              Chọn thầy Minh hoặc cô My — nhân vật trong lớp học, lời xưng hô và giọng đọc sẽ đổi
               theo. Tốc độ em chọn được áp dụng cho cả hai.
             </p>
           </div>
@@ -621,12 +736,12 @@ export function SettingsView({ user }: { user: UserPublic }) {
                 [
                   {
                     id: "thay" as PreferredVoice,
-                    label: "Thầy Husc",
+                    label: "Thầy Minh",
                     hint: "Nhân vật thầy giáo áo vest xanh — giọng trầm ấm, chậm rãi",
                   },
                   {
                     id: "co" as PreferredVoice,
-                    label: "Cô Husc",
+                    label: "Cô My",
                     hint: "Nhân vật cô giáo áo vest hồng — giọng trong trẻo, nhẹ nhàng",
                   },
                 ] as const
@@ -753,6 +868,168 @@ export function SettingsView({ user }: { user: UserPublic }) {
           </div>
         </div>
 
+        <details className="group mt-6 rounded-2xl border border-line bg-surface-2/70 p-4 open:bg-surface-2 sm:p-5">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+            <span className="flex min-w-0 items-center gap-3">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+                <Sparkles className="size-4" aria-hidden />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold text-ink">
+                  Giọng AI tự nhiên hơn (tuỳ chọn)
+                </span>
+                <span className="mt-0.5 block truncate text-xs text-muted">
+                  {voiceCfgLoaded && voiceAiActive && voiceDefaults
+                    ? `Đang dùng: ${voiceDefaults.label} · ${VOICE_PROVIDER_OPTIONS.find((p) => p.value === voiceCfg.provider)?.hint ?? ""}`
+                    : "OpenAI · ElevenLabs · Google Cloud · Azure — dùng khoá riêng của em"}
+                </span>
+              </span>
+            </span>
+            <ChevronDown
+              className="size-4 shrink-0 text-muted transition group-open:rotate-180"
+              aria-hidden
+            />
+          </summary>
+
+          <div className="mt-4 grid gap-4 border-t border-line pt-4">
+            <p className="text-xs leading-relaxed text-ink-2">
+              Mặc định EduFlow dùng giọng đọc có sẵn (miễn phí, không cần khoá). Nếu em muốn giọng đọc tự
+              nhiên, giàu cảm xúc hơn, em chọn nhà cung cấp và dán khoá API cá nhân vào đây. Khoá chỉ được
+              lưu trong trình duyệt trên thiết bị này, không gửi lên máy chủ EduFlow.
+            </p>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="grid gap-1.5 text-sm font-semibold text-ink">
+                Nhà cung cấp
+                <span className="relative">
+                  <select
+                    value={voiceCfg.provider}
+                    onChange={(e) =>
+                      updateVoiceCfg({ provider: e.target.value as ClientVoiceProvider })
+                    }
+                    className="h-12 w-full cursor-pointer appearance-none rounded-2xl border border-line bg-surface pl-4 pr-10 text-[0.95rem] font-medium text-ink outline-none transition hover:border-line-strong focus:border-brand focus:ring-4 focus:ring-brand/12"
+                  >
+                    {VOICE_PROVIDER_OPTIONS.map((p) => (
+                      <option key={p.value} value={p.value}>
+                        {p.label} — {p.hint}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-muted"
+                    aria-hidden
+                  />
+                </span>
+              </label>
+
+              {voiceCfg.provider !== "auto" ? (
+                <label className="grid gap-1.5 text-sm font-semibold text-ink">
+                  Khoá API
+                  <input
+                    type="password"
+                    autoComplete="off"
+                    spellCheck={false}
+                    value={voiceCfg.apiKey}
+                    onChange={(e) => updateVoiceCfg({ apiKey: e.target.value })}
+                    placeholder="Dán khoá API của em vào đây"
+                    className="h-12 w-full rounded-2xl border border-line bg-surface px-4 text-[0.95rem] font-medium text-ink outline-none transition placeholder:font-normal focus:border-brand focus:ring-4 focus:ring-brand/12"
+                  />
+                </label>
+              ) : null}
+            </div>
+
+            {voiceCfg.provider !== "auto" && voiceDefaults ? (
+              <>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {voiceCfg.provider === "azure" ? (
+                    <label className="grid gap-1.5 text-sm font-semibold text-ink">
+                      Vùng (region)
+                      <input
+                        type="text"
+                        autoComplete="off"
+                        spellCheck={false}
+                        value={voiceCfg.region}
+                        onChange={(e) => updateVoiceCfg({ region: e.target.value })}
+                        placeholder={voiceDefaults.region || "southeastasia"}
+                        className="h-12 w-full rounded-2xl border border-line bg-surface px-4 text-[0.95rem] font-medium text-ink outline-none transition placeholder:font-normal focus:border-brand focus:ring-4 focus:ring-brand/12"
+                      />
+                    </label>
+                  ) : null}
+                  {voiceCfg.provider === "openai" || voiceCfg.provider === "elevenlabs" ? (
+                    <label className="grid gap-1.5 text-sm font-semibold text-ink">
+                      Model
+                      <input
+                        type="text"
+                        autoComplete="off"
+                        spellCheck={false}
+                        value={voiceCfg.model}
+                        onChange={(e) => updateVoiceCfg({ model: e.target.value })}
+                        placeholder={voiceDefaults.model}
+                        className="h-12 w-full rounded-2xl border border-line bg-surface px-4 text-[0.95rem] font-medium text-ink outline-none transition placeholder:font-normal focus:border-brand focus:ring-4 focus:ring-brand/12"
+                      />
+                    </label>
+                  ) : null}
+                  <label className="grid gap-1.5 text-sm font-semibold text-ink">
+                    Giọng thầy (voice ID)
+                    <input
+                      type="text"
+                      autoComplete="off"
+                      spellCheck={false}
+                      value={voiceCfg.voiceThay}
+                      onChange={(e) => updateVoiceCfg({ voiceThay: e.target.value })}
+                      placeholder={voiceDefaults.thay}
+                      className="h-12 w-full rounded-2xl border border-line bg-surface px-4 text-[0.95rem] font-medium text-ink outline-none transition placeholder:font-normal focus:border-brand focus:ring-4 focus:ring-brand/12"
+                    />
+                  </label>
+                  <label className="grid gap-1.5 text-sm font-semibold text-ink">
+                    Giọng cô (voice ID)
+                    <input
+                      type="text"
+                      autoComplete="off"
+                      spellCheck={false}
+                      value={voiceCfg.voiceCo}
+                      onChange={(e) => updateVoiceCfg({ voiceCo: e.target.value })}
+                      placeholder={voiceDefaults.co}
+                      className="h-12 w-full rounded-2xl border border-line bg-surface px-4 text-[0.95rem] font-medium text-ink outline-none transition placeholder:font-normal focus:border-brand focus:ring-4 focus:ring-brand/12"
+                    />
+                  </label>
+                </div>
+                <p className="text-[11px] leading-relaxed text-muted">
+                  Để trống các ô giọng / model để dùng mặc định gợi ý. Lớp học sẽ tự quay về giọng mặc
+                  định nếu nhà cung cấp báo lỗi hoặc hết hạn khoá.
+                  {voiceCfg.provider === "gcloud"
+                    ? " Với Google Cloud, em cần bật Cloud Text-to-Speech API và cho phép khoá gọi từ trình duyệt."
+                    : ""}
+                  {voiceCfg.provider === "elevenlabs"
+                    ? " Với ElevenLabs, bật quyền gọi Text to Speech từ trình duyệt cho khoá của em."
+                    : ""}
+                </p>
+              </>
+            ) : null}
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={handleSaveVoiceCfg}
+                disabled={voiceCfg.provider !== "auto" && !voiceCfg.apiKey.trim()}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-ink shadow-[0_12px_24px_-14px_rgba(9,86,158,0.85)] transition hover:bg-primary-hover active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Save className="size-4" aria-hidden />
+                Lưu giọng nâng cao
+              </button>
+              <button
+                type="button"
+                onClick={handleClearVoiceCfg}
+                disabled={!voiceAiActive && voiceCfg.provider === "auto"}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-semibold text-ink-2 transition hover:border-line-strong hover:text-ink active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Trash2 className="size-4" aria-hidden />
+                Xoá cấu hình
+              </button>
+            </div>
+          </div>
+        </details>
+
         {previewError ? (
           <div
             role="alert"
@@ -834,7 +1111,7 @@ export function SettingsView({ user }: { user: UserPublic }) {
               Tài khoản &amp; dữ liệu của em
             </h2>
             <p className="mt-1 text-[13px] leading-relaxed text-ink-2">
-              HuscStudy không cần đăng nhập, không có mật khẩu. Hồ sơ của em được tạo từ khảo sát
+              EduFlow không cần đăng nhập, không có mật khẩu. Hồ sơ của em được tạo từ khảo sát
               ngắn và gắn với trình duyệt này bằng một cookie nhỏ.
             </p>
           </div>
@@ -842,7 +1119,7 @@ export function SettingsView({ user }: { user: UserPublic }) {
 
         <ul className="mt-5 space-y-2.5 text-[13px] leading-relaxed text-ink-2">
           {[
-            "Tài liệu em tải lên, bài giảng, ghi chú và tiến độ được lưu trên máy chủ HuscStudy của em.",
+            "Tài liệu em tải lên, bài giảng, ghi chú và tiến độ được lưu trên EduFlow của em.",
             "Không có email, số điện thoại hay mật khẩu nào được yêu cầu.",
             "Nếu xoá dữ liệu trình duyệt hoặc mở trên thiết bị khác, em sẽ bắt đầu lại từ khảo sát ngắn.",
           ].map((line) => (
@@ -878,7 +1155,7 @@ export function SettingsView({ user }: { user: UserPublic }) {
       </section>
 
       <p className="text-center text-[11px] text-muted">
-        HuscStudy • Gia sư tài liệu thông minh • Thầy Husc đồng hành cùng em mỗi ngày.
+        EduFlow • Học tập theo một lộ trình liền mạch • Thầy Minh đồng hành cùng em mỗi ngày.
       </p>
 
       {/* ───────── Hộp thoại xác nhận xoá ───────── */}

@@ -229,7 +229,7 @@ export function AppShell({
           <div className="glass-chip relative overflow-hidden rounded-2xl border border-line/80 bg-surface-2/80 p-4">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">
               <Lightbulb className="size-3.5" aria-hidden />
-              Mách nhỏ từ HuscStudy
+              Mách nhỏ từ EduFlow
             </div>
             <p className="mt-1.5 text-[13px] leading-relaxed text-ink-2">
               Học xong phần giảng, em làm ngay 3 câu kiểm tra — nhớ lâu hơn tới 40% so với chỉ đọc lại.

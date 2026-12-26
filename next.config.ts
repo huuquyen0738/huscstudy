@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 /**
  * Bản máy chủ mặc định: `npm run build` + `npm run start`.
- * Bản tĩnh cho GitHub Pages: `NEXT_PUBLIC_HUSC_STATIC=1`, `basePath=/huscstudy`,
+ * Bản tĩnh EduFlow cho GitHub Pages: `NEXT_PUBLIC_HUSC_STATIC=1`, `basePath=/huscstudy` (giữ đường dẫn repo cũ),
  * xuất ra thư mục `out/` (xem `npm run build:static`).
  */
 const isStatic = process.env.NEXT_PUBLIC_HUSC_STATIC === "1";

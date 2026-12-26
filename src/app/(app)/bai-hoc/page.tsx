@@ -5,7 +5,7 @@ import { LessonLoader } from "./lesson-loader";
 
 export const metadata: Metadata = {
   title: "Bài giảng",
-  description: "Bài giảng có thầy Husc giảng kèm bảng phấn, phụ đề, hỏi đáp và kiểm tra ngắn.",
+  description: "Bài giảng có thầy Minh hoặc cô My giảng kèm bảng phấn, phụ đề, hỏi đáp và kiểm tra ngắn.",
 };
 
 export default function LessonPage() {

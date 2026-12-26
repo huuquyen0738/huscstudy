@@ -54,7 +54,7 @@ export async function POST(req: Request) {
     return jsonError(
       415,
       "UNSUPPORTED_TYPE",
-      "Định dạng file chưa được hỗ trợ. HuscStudy nhận PDF, DOCX, PPTX và TXT — em hãy kiểm tra lại đuôi file nhé.",
+      "Định dạng file chưa được hỗ trợ. EduFlow nhận PDF, DOCX, PPTX và TXT — em hãy kiểm tra lại đuôi file nhé.",
     );
   }
 

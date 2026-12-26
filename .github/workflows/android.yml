@@ -48,5 +48,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: android/build/HuscStudy.apk
-          name: HuscStudy ${{ github.ref_name }}
+          name: EduFlow ${{ github.ref_name }}
           generate_release_notes: true

@@ -15,7 +15,7 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
 /**
- * Vỏ Android WebView cho HuscStudy.
+ * Vỏ Android WebView cho EduFlow.
  *
  * Trang web chạy tại https://huuquyen0738.github.io/huscstudy/ — bản tĩnh local-first,
  * mọi dữ liệu học tập nằm trong trình duyệt/WebView của máy. Vỏ này chỉ mở trang,
@@ -51,7 +51,7 @@ public class MainActivity extends Activity {
         settings.setSupportZoom(false);
         settings.setBuiltInZoomControls(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        settings.setUserAgentString(settings.getUserAgentString() + " HuscStudyAndroid/1.0");
+        settings.setUserAgentString(settings.getUserAgentString() + " EduFlowAndroid/1.0");
 
         webView.setWebViewClient(new WebViewClient() {
             @Override

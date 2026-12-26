@@ -460,7 +460,7 @@ async function handleDocuments(req: Request, method: string, url: URL): Promise<
       return fail(
         415,
         "UNSUPPORTED_TYPE",
-        "Định dạng file chưa được hỗ trợ. HuscStudy nhận PDF, DOCX, PPTX và TXT — em hãy kiểm tra lại đuôi file nhé.",
+        "Định dạng file chưa được hỗ trợ. EduFlow nhận PDF, DOCX, PPTX và TXT — em hãy kiểm tra lại đuôi file nhé.",
       );
     }
     const maxBytes = getMaxFileMb() * 1024 * 1024;
@@ -1076,7 +1076,7 @@ export async function handleStaticApi(req: Request, apiPath: string): Promise<Re
     }
     return fail(404, "NOT_FOUND", "Không tìm thấy API.");
   } catch (err) {
-    console.error("[HuscStudy static api]", err);
+    console.error("[EduFlow static api]", err);
     return fail(500, "INTERNAL_ERROR", "Có lỗi xảy ra trên máy của em. Em hãy thử lại nhé.");
   }
 }

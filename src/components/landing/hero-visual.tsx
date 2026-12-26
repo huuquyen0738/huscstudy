@@ -44,7 +44,7 @@ export function HeroVisual() {
             <span className="flex size-5 items-center justify-center rounded-full bg-brand-soft text-brand">
               <Sparkles className="size-3" aria-hidden />
             </span>
-            Thầy Husc đang giảng
+            Thầy Minh đang giảng
           </div>
           <span className="flex h-3 items-end gap-[2.5px] text-brand" aria-hidden>
             <i className="block w-[3px] rounded-full bg-current" style={{ height: "55%", animation: "husc-soundbar .7s ease-in-out infinite" }} />

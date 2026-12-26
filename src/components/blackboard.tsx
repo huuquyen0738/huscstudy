@@ -85,9 +85,9 @@ function ChalkTitle({
       <h3
         className={cn(
           "chalk-glow font-serif font-semibold leading-[1.18] tracking-[-0.01em] text-chalk break-words",
-          size === "lg" && "text-[1.7rem] sm:text-4xl lg:text-[2.6rem]",
-          size === "md" && "text-[1.45rem] sm:text-3xl lg:text-[2.05rem]",
-          size === "sm" && "text-xl sm:text-2xl",
+          size === "lg" && "text-[1.5rem] sm:text-4xl lg:text-[2.6rem]",
+          size === "md" && "text-[1.36rem] sm:text-3xl lg:text-[2.05rem]",
+          size === "sm" && "text-[1.16rem] sm:text-2xl",
         )}
       >
         {title}
@@ -139,7 +139,7 @@ function BulletLines({
             <span
               className={cn(
                 "chalk-glow font-medium leading-snug break-words text-chalk/95",
-                size === "lg" ? "text-lg sm:text-xl lg:text-[1.35rem]" : "text-[0.98rem] sm:text-lg lg:text-[1.16rem]",
+                size === "lg" ? "text-[1.08rem] sm:text-xl lg:text-[1.35rem]" : "text-[0.94rem] sm:text-lg lg:text-[1.16rem]",
                 active && "text-chalk-accent",
               )}
             >
@@ -187,7 +187,7 @@ function NoteBody({ note }: { note: BoardNote }) {
             <meta.icon className="size-4.5" aria-hidden />
             {note.subtitle || meta.label}
           </span>
-          <h3 className="chalk-glow mt-2 max-w-[22ch] font-serif text-[1.75rem] font-semibold italic leading-[1.18] text-chalk sm:text-4xl lg:text-[2.75rem]">
+          <h3 className="chalk-glow mt-2 max-w-[22ch] font-serif text-[1.5rem] font-semibold italic leading-[1.16] text-chalk sm:text-4xl lg:text-[2.75rem]">
             {note.title}
           </h3>
           <svg viewBox="0 0 220 12" preserveAspectRatio="none" className="mt-3 h-3 w-48 opacity-85" aria-hidden>
@@ -198,7 +198,7 @@ function NoteBody({ note }: { note: BoardNote }) {
               {lines.map((line, i) => (
                 <p
                   key={i}
-                  className="anim-chalk-in chalk-glow text-base font-medium leading-snug text-chalk/90 sm:text-lg lg:text-xl"
+                  className="anim-chalk-in chalk-glow text-[0.96rem] font-medium leading-snug text-chalk/90 sm:text-lg lg:text-xl"
                   style={{ animationDelay: `${180 + i * 110}ms` }}
                 >
                   {line}
@@ -220,10 +220,10 @@ function NoteBody({ note }: { note: BoardNote }) {
                 className="anim-chalk-in flex items-start gap-3"
                 style={{ animationDelay: `${90 + i * 120}ms` }}
               >
-                <span className="chalk-glow mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-chalk-mint/70 font-serif text-sm font-bold text-chalk-mint">
+                <span className="chalk-glow mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-chalk-mint/70 font-serif text-xs font-bold text-chalk-mint sm:size-7 sm:text-sm">
                   {i + 1}
                 </span>
-                <span className="chalk-glow text-[0.98rem] font-medium leading-snug text-chalk sm:text-lg lg:text-[1.14rem]">
+                <span className="chalk-glow text-[0.94rem] font-medium leading-snug text-chalk sm:text-lg lg:text-[1.14rem]">
                   {line}
                 </span>
               </li>
@@ -254,7 +254,7 @@ function NoteBody({ note }: { note: BoardNote }) {
                 style={{ animationDelay: `${150 + i * 140}ms` }}
               >
                 <span className="mt-[0.45em] block size-2 shrink-0 rounded-full bg-chalk-accent" aria-hidden />
-                <span className="font-hand text-[1.4rem] leading-snug text-chalk sm:text-[1.7rem] lg:text-[1.9rem]">
+                <span className="font-hand text-[1.3rem] leading-snug text-chalk sm:text-[1.7rem] lg:text-[1.9rem]">
                   {line}
                 </span>
               </div>
@@ -274,7 +274,7 @@ function NoteBody({ note }: { note: BoardNote }) {
             <meta.icon className="size-4.5" aria-hidden />
             {badge}
           </span>
-          <h3 className="chalk-glow relative mt-2 max-w-[26ch] font-serif text-[1.4rem] font-semibold italic leading-snug text-chalk sm:text-[1.75rem] lg:text-[2.05rem]">
+          <h3 className="chalk-glow relative mt-2 max-w-[26ch] font-serif text-[1.28rem] font-semibold italic leading-snug text-chalk sm:text-[1.75rem] lg:text-[2.05rem]">
             {note.question || note.title}
           </h3>
           {note.hint ? (
@@ -323,7 +323,7 @@ function NoteBody({ note }: { note: BoardNote }) {
             <meta.icon className="size-4.5" aria-hidden />
             {badge}
           </span>
-          <h3 className="chalk-glow mt-2 max-w-[26ch] font-serif text-[1.5rem] font-semibold leading-snug text-chalk sm:text-3xl lg:text-[2.2rem]">
+          <h3 className="chalk-glow mt-2 max-w-[26ch] font-serif text-[1.36rem] font-semibold leading-snug text-chalk sm:text-3xl lg:text-[2.2rem]">
             {note.title}
           </h3>
           {lines.length > 0 ? (
@@ -431,7 +431,7 @@ export function Blackboard({
       <div
         className={cn(
           "board-surface relative flex flex-col overflow-hidden rounded-[15px] shadow-[inset_0_2px_14px_rgba(0,0,0,0.55),inset_0_0_0_1px_rgba(255,255,255,0.06)]",
-          compact ? "min-h-[230px] px-4 py-4 sm:px-5 sm:py-5" : "min-h-[290px] px-4 py-5 sm:min-h-[340px] sm:px-6 sm:py-6 lg:min-h-[380px] lg:px-8 lg:py-7 xl:min-h-[410px]",
+          compact ? "min-h-[230px] px-4 py-4 sm:px-5 sm:py-5" : "min-h-[176px] px-3.5 py-4 sm:min-h-[340px] sm:px-6 sm:py-6 lg:min-h-[380px] lg:px-8 lg:py-7 xl:min-h-[410px]",
         )}
       >
         {/* Vệt phấn mờ trang trí */}
@@ -442,18 +442,18 @@ export function Blackboard({
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/20 to-transparent" aria-hidden />
 
         {page ? (
-          <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full border border-chalk/15 bg-black/15 px-2 py-0.5 text-[11px] font-semibold text-chalk-muted sm:right-4 sm:top-4">
+          <span className="absolute right-3 top-3 hidden items-center gap-1 rounded-full border border-chalk/15 bg-black/15 px-2 py-0.5 text-[11px] font-semibold text-chalk-muted sm:right-4 sm:top-4 sm:inline-flex">
             <BookOpen className="size-3" aria-hidden />
             Trang {page}
           </span>
         ) : null}
 
-        <div key={noteKey} className="anim-chalk-in relative flex h-full flex-1 flex-col pr-10">
+        <div key={noteKey} className="anim-chalk-in relative flex h-full flex-1 flex-col pr-2 sm:pr-10">
           <NoteBody note={note} />
         </div>
 
         {caption ? (
-          <div className="relative z-10 mr-[13%] mt-3 rounded-xl border border-chalk/15 bg-[#03182b]/70 px-3.5 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-[2px] sm:mr-[15%] sm:mt-4 sm:px-4 sm:py-3.5">
+          <div className="relative z-10 mr-[15%] mt-4 hidden rounded-xl border border-chalk/15 bg-[#03182b]/70 px-4 py-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-[2px] sm:block">
             {caption}
           </div>
         ) : null}

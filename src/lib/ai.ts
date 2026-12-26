@@ -1,7 +1,7 @@
 import { readEnv, IS_STATIC } from "./runtime";
 
 /**
- * Lớp gọi AI tuỳ chọn cho HuscStudy.
+ * Lớp gọi AI tuỳ chọn cho EduFlow.
  *
  * - Ưu tiên nhà cung cấp người dùng cấu hình qua biến môi trường (OpenAI-compatible, Gemini, Ollama…).
  * - Nếu chưa cấu hình gì, dùng endpoint miễn phí không cần khoá của Pollinations
@@ -149,7 +149,7 @@ function resolveConfig(): AiConfig | null {
     return key
       ? openAiConfig("openrouter", "https://openrouter.ai/api/v1", "openai/gpt-4o-mini", key, false, {
           "HTTP-Referer": env("NEXT_PUBLIC_APP_URL") || "http://localhost:3000",
-          "X-Title": "HuscStudy",
+          "X-Title": "EduFlow",
         })
       : null;
   }
@@ -180,7 +180,7 @@ function resolveConfig(): AiConfig | null {
   if (env("OPENROUTER_API_KEY")) {
     return openAiConfig("openrouter", "https://openrouter.ai/api/v1", "openai/gpt-4o-mini", env("OPENROUTER_API_KEY"), false, {
       "HTTP-Referer": env("NEXT_PUBLIC_APP_URL") || "http://localhost:3000",
-      "X-Title": "HuscStudy",
+      "X-Title": "EduFlow",
     });
   }
   if (env("GROQ_API_KEY")) {
@@ -318,7 +318,7 @@ export async function aiChat(options: AiChatOptions): Promise<AiChatResult> {
         messages: options.messages,
         temperature: options.temperature ?? 0.25,
         max_tokens: options.maxTokens ?? 1200,
-        ...(config.provider === "pollinations" ? { referrer: "huscstudy" } : {}),
+        ...(config.provider === "pollinations" ? { referrer: "eduflow" } : {}),
       });
     }
 

@@ -17,13 +17,13 @@ const STORAGE_KEY = "husc-intro-seen";
 const FEATURES = [
   {
     icon: BookOpen,
-    title: "Bài giảng có thầy kèm cặp",
-    text: "5 bước lên lớp, bảng phấn và phụ đề đọc trọn vẹn.",
+    title: "Lộ trình 5 bước",
+    text: "Mở đầu, giảng giải, ví dụ, câu hỏi rồi tóm tắt — luôn bám tài liệu.",
   },
   {
     icon: MessageCircleQuestion,
-    title: "Hỏi đáp & phân tích bằng AI",
-    text: "Trả lời bám tài liệu, luôn kèm số trang nguồn.",
+    title: "Hỏi đáp & phân tích AI",
+    text: "Trả lời bám sát tài liệu, luôn kèm số trang nguồn.",
   },
   {
     icon: RotateCcw,
@@ -95,7 +95,7 @@ export function IntroGate() {
         setVisible(false);
         setLeaving(false);
         closeTimerRef.current = null;
-      }, 520);
+      }, 460);
     },
     [leaving],
   );
@@ -161,36 +161,33 @@ export function IntroGate() {
 
       <div className="intro-shell">
         <div className="intro-card">
-          <div
-            className="intro-brand intro-reveal"
-            style={{ animationDelay: "80ms" }}
-          >
+          <div className="intro-brand intro-reveal" style={{ animationDelay: "60ms" }}>
             <span className="intro-logo">
-              <LogoMark className="size-11 sm:size-14" />
+              <LogoMark className="size-10 sm:size-11" />
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#ffe4ad]">
+            <span className="intro-badge">
               <Sparkles className="size-3.5" aria-hidden="true" />
-              Giới thiệu HuscStudy
+              Giới thiệu EduFlow
             </span>
           </div>
 
           <h2
             id="intro-title"
             className="intro-title intro-reveal"
-            style={{ animationDelay: "150ms" }}
+            style={{ animationDelay: "120ms" }}
           >
-            Học tài liệu theo cách{" "}
-            <span className="italic text-[#ffd88c]">dễ hiểu hơn.</span>
+            Biến tài liệu dài dòng thành{" "}
+            <span className="italic text-brand">một lộ trình học ngắn gọn.</span>
           </h2>
 
           <p
             id="intro-desc"
             className="intro-desc intro-reveal"
-            style={{ animationDelay: "220ms" }}
+            style={{ animationDelay: "180ms" }}
           >
-            HuscStudy biến PDF, DOCX, PPTX hay TXT thành bài giảng 5 bước có thầy Husc
-            vừa nói vừa viết bảng — kèm kiểm tra giải thích ngay, hỏi đáp bằng AI bám
-            sát tài liệu và lịch ôn tập 1 · 3 · 7 ngày.
+            EduFlow biến PDF, DOCX, PPTX hay TXT thành bài giảng 5 bước có thầy Minh hoặc cô My
+            vừa nói vừa viết bảng — kèm kiểm tra nhanh, hỏi đáp bám tài liệu và lịch ôn tập
+            1 · 3 · 7 ngày.
           </p>
 
           <ul className="intro-features" aria-label="Điểm nổi bật">
@@ -200,10 +197,10 @@ export function IntroGate() {
                 <li
                   key={feature.title}
                   className="intro-feature intro-reveal"
-                  style={{ animationDelay: `${280 + index * 70}ms` }}
+                  style={{ animationDelay: `${240 + index * 60}ms` }}
                 >
                   <span className="intro-feature-icon">
-                    <Icon className="size-[18px]" aria-hidden="true" />
+                    <Icon className="size-[17px]" aria-hidden="true" />
                   </span>
                   <span className="intro-feature-copy">
                     <span className="intro-feature-title">{feature.title}</span>
@@ -214,10 +211,7 @@ export function IntroGate() {
             })}
           </ul>
 
-          <div
-            className="intro-cta intro-reveal"
-            style={{ animationDelay: "520ms" }}
-          >
+          <div className="intro-cta intro-reveal" style={{ animationDelay: "430ms" }}>
             <button
               ref={enterRef}
               type="button"
@@ -225,7 +219,7 @@ export function IntroGate() {
               className="intro-enter-btn"
             >
               Vào trang web
-              <ArrowRight className="size-5" aria-hidden="true" />
+              <ArrowRight className="size-4.5" aria-hidden="true" />
             </button>
             <Link
               href="/thu-vien"
@@ -239,10 +233,7 @@ export function IntroGate() {
             </Link>
           </div>
 
-          <p
-            className="intro-note intro-reveal"
-            style={{ animationDelay: "590ms" }}
-          >
+          <p className="intro-note intro-reveal" style={{ animationDelay: "500ms" }}>
             Không cần đăng nhập · Miễn phí · Không giới hạn lượt tải
           </p>
         </div>

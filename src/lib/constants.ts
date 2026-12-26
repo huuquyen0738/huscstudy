@@ -1,7 +1,7 @@
 import { readEnv } from "./runtime";
 
-export const APP_NAME = "HuscStudy";
-export const APP_TAGLINE = "Gia sư tài liệu thông minh";
+export const APP_NAME = "EduFlow";
+export const APP_TAGLINE = "Học tập theo một lộ trình liền mạch";
 
 /** Cookie giữ mã hồ sơ người học (không phải đăng nhập — chỉ để nhớ khảo sát). */
 export const PROFILE_COOKIE = "husc_profile";

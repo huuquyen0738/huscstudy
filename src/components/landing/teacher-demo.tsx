@@ -291,7 +291,7 @@ export function TeacherDemo() {
               <span className="size-2.5 rounded-full bg-brand/70" />
             </span>
             <span className="text-xs font-semibold text-ink-2">
-              Lớp học của {teacher.roleLower} Husc
+              Lớp học của {teacher.title}
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -311,7 +311,7 @@ export function TeacherDemo() {
                   type="button"
                   onClick={() => changeTeacher(v.id)}
                   aria-pressed={variant === v.id}
-                  title={v.id === "co" ? "Xem cô Husc giảng thử" : "Xem thầy Husc giảng thử"}
+                  title={v.id === "co" ? "Xem cô My giảng thử" : "Xem thầy Minh giảng thử"}
                   className={cn(
                     "h-7 rounded-[9px] px-2.5 text-[11px] font-semibold transition",
                     variant === v.id
@@ -446,8 +446,8 @@ export function TeacherDemo() {
 
         <p className="px-1.5 pb-1 pt-2.5 text-[11px] leading-relaxed text-muted">
           {withVoice
-            ? `Bản xem thử đọc bằng giọng tiếng Việt có sẵn trên trình duyệt của em. Thử đổi giữa Thầy Husc và Cô Husc để xem cả nhân vật lẫn giọng đọc thay đổi. Trong lớp học thật, giáo viên đọc bằng giọng AI tự nhiên hơn.`
-            : "Trình duyệt của em chưa có giọng tiếng Việt, nên bản xem thử minh hoạ bằng phụ đề và hoạt ảnh. Em vẫn đổi được giữa Thầy Husc và Cô Husc để xem hai nhân vật. Trong lớp học thật, giáo viên luôn có giọng đọc tiếng Việt."}
+            ? `Bản xem thử đọc bằng giọng tiếng Việt có sẵn trên trình duyệt của em. Thử đổi giữa Thầy Minh và Cô My để xem cả nhân vật lẫn giọng đọc thay đổi. Trong lớp học thật, giáo viên đọc bằng giọng AI tự nhiên hơn.`
+            : "Trình duyệt của em chưa có giọng tiếng Việt, nên bản xem thử minh hoạ bằng phụ đề và hoạt ảnh. Em vẫn đổi được giữa Thầy Minh và Cô My để xem hai nhân vật. Trong lớp học thật, giáo viên luôn có giọng đọc tiếng Việt."}
         </p>
       </div>
     </div>

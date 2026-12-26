@@ -253,7 +253,7 @@ export async function generateDocumentAnalysis(input: AnalysisInput): Promise<Do
     if (!digest || digest.length < 80) return fallback;
 
     const system = [
-      "Bạn là chuyên gia phân tích tài liệu học tập của HuscStudy.",
+      "Bạn là chuyên gia phân tích tài liệu học tập của EduFlow.",
       "Hãy đọc kỹ tài liệu và phân tích nội dung bằng tiếng Việt tự nhiên, ngắn gọn, trung thực.",
       "Chỉ dùng thông tin có trong tài liệu; không bịa số liệu, tên riêng hay kiến thức bên ngoài.",
       "Nếu tài liệu thiếu thông tin cho một mục, hãy để mục đó ngắn lại hoặc trả mảng rỗng — không đoán.",

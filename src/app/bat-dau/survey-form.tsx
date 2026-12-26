@@ -110,7 +110,7 @@ export function SurveyForm() {
       </header>
 
       <main className="mx-auto grid w-full max-w-6xl flex-1 items-stretch gap-6 px-4 pb-12 pt-2 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-10 lg:px-8">
-        {/* Cột giới thiệu + thầy Husc */}
+        {/* Cột giới thiệu + thầy Minh */}
         <aside className="deep-sky relative order-2 overflow-hidden rounded-[28px] shadow-[0_30px_60px_-30px_rgb(var(--shadow)/0.6)] lg:order-1">
           <div
             className="pointer-events-none absolute inset-0 opacity-[0.16]"
@@ -130,7 +130,7 @@ export function SurveyForm() {
               Bắt đầu trong 30 giây
             </span>
             <h1 className="mt-4 font-serif text-3xl font-semibold leading-[1.15] tracking-[-0.02em] sm:text-[2.5rem]">
-              Chào em, thầy là <span className="italic text-[#f6c66d]">Husc</span>.
+              Chào em, thầy là <span className="italic text-[#f6c66d]">Minh</span>.
             </h1>
             <p className="mt-3 max-w-md text-[0.98rem] leading-relaxed text-[#d6eaf9] sm:text-base">
               Cho thầy biết tên và em đang học lớp mấy, ngành gì — thầy sẽ gọi đúng tên em
@@ -155,7 +155,7 @@ export function SurveyForm() {
             <div className="relative mt-auto flex justify-end pt-4">
               <div className="relative mr-1 hidden max-w-[220px] rounded-2xl rounded-br-md border border-white/15 bg-white/10 px-4 py-3 text-sm leading-relaxed text-[#f3faff] backdrop-blur sm:block lg:mr-2">
                 “Học không phải là nhớ hết mọi thứ — mà là hiểu được điều cốt lõi.”
-                <span className="mt-1 block text-xs text-[#bfe0f8]">— Thầy Husc</span>
+                <span className="mt-1 block text-xs text-[#bfe0f8]">— Thầy Minh</span>
               </div>
               <Teacher
                 speaking={false}
@@ -404,7 +404,7 @@ export function SurveyForm() {
             <p className="mt-4 flex items-start justify-center gap-1.5 text-center text-xs leading-relaxed text-muted">
               <ShieldCheck className="mt-0.5 size-3.5 shrink-0" aria-hidden />
               Không cần đăng nhập hay đăng ký tài khoản. Thông tin chỉ dùng để cá nhân hoá lời chào
-              và cách học, lưu ngay trên máy chủ HuscStudy của em.
+              và cách học, lưu ngay trên EduFlow của em.
             </p>
           </form>
 
